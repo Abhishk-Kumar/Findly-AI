@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useRun } from '../hooks/useQueries';
 import { extractClaims, summarizeClaims } from '../lib/claims';
 import { ReportView } from '../components/report/ReportView';
-import { cn } from '../lib/utils';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 // Use a known completed run ID for the example
@@ -12,7 +11,6 @@ const EXAMPLE_RUN_ID = '0a609c75-99d9-449f-a6c8-fa121c8947c6';
 export const LandingPage: React.FC = () => {
   useDocumentTitle('AI research you can check');
   const { data: run, isLoading, error } = useRun(EXAMPLE_RUN_ID);
-  const [showExample, setShowExample] = useState(false);
 
   const report = run?.final_report || run?.draft_report || '';
   const sources = run?.sources ?? [];
