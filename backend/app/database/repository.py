@@ -209,6 +209,37 @@ class ResearchRepository:
         await self.session.refresh(source)
         return source
 
+    async def update_sources_by_url(
+        self,
+        run_id: str,
+        updates: List[Dict[str, Any]],
+    ) -> int:
+        """Update scrape results (status, text, char_count, error) for sources matched by URL."""
+        updated = 0
+        for u in updates:
+            url = u.get("url", "")
+            if not url:
+                continue
+            stmt = select(ResearchSource).where(
+                ResearchSource.run_id == run_id,
+                ResearchSource.url == url,
+            )
+            result = await self.session.execute(stmt)
+            source = result.scalar_one_or_none()
+            if not source:
+                continue
+            source.status = u.get("status", source.status)
+            if u.get("scraped_content") is not None:
+                source.scraped_content = u["scraped_content"]
+            if u.get("error_reason") is not None:
+                source.error_reason = u["error_reason"]
+            if u.get("char_count") is not None:
+                source.char_count = u["char_count"]
+            updated += 1
+        if updated:
+            await self.session.commit()
+        return updated
+
     async def delete_run(self, run_id: str) -> bool:
         stmt = select(ResearchRun).where(ResearchRun.id == run_id)
         result = await self.session.execute(stmt)

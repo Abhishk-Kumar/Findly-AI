@@ -1,192 +1,173 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Globe, ChevronDown, ExternalLink } from 'lucide-react';
-import { Badge } from '../components/common/Badge';
-import { apiService } from '../services/api';
+import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useRuns } from '../hooks/useQueries';
+import { apiClient, ApiError } from '../services/api';
 import type { ResearchRunSummary, SourceItem } from '../types';
 import { cn } from '../lib/utils';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+
+interface AggregatedSource extends SourceItem {
+  run_topic: string;
+  run_id: string;
+}
+
+const MAX_RUNS = 12;
 
 export const ExploreSourcesPage: React.FC = () => {
-  const [runs, setRuns] = useState<ResearchRunSummary[]>([]);
-  const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
-  const [sources, setSources] = useState<SourceItem[]>([]);
-  const [expandedSource, setExpandedSource] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  useDocumentTitle('Sources');
+  const { data: runs = [], isLoading: runsLoading, error: runsError } = useRuns({ limit: MAX_RUNS });
+  const [runDetails, setRunDetails] = useState<Record<string, SourceItem[]>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [domainFilter, setDomainFilter] = useState('');
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const runsData = await apiService.listResearch();
-        setRuns(runsData);
-        if (runsData.length > 0) {
-          setSelectedRunId(runsData[0].id);
-          const detail = await apiService.getResearch(runsData[0].id);
-          setSources(detail.sources || []);
-        }
-      } catch (err) {
-        console.error('Failed to load sources explorer', err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    load();
-  }, []);
+  const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const handleRunSelect = async (runId: string) => {
-    setSelectedRunId(runId);
-    setExpandedSource(null);
+  const loadAll = async (list: ResearchRunSummary[]) => {
+    setLoading(true);
+    setLoadError(null);
     try {
-      const detail = await apiService.getResearch(runId);
-      setSources(detail.sources || []);
-    } catch (err) {
-      console.error('Failed to load run detail', err);
+      const ids = list.map((r) => r.id);
+      const settled = await Promise.allSettled(ids.map((id) => apiClient.getResearch(id)));
+      const map: Record<string, SourceItem[]> = {};
+      const errs: Record<string, string> = {};
+      settled.forEach((res, i) => {
+        if (res.status === 'fulfilled') map[ids[i]] = res.value.sources || [];
+        else errs[ids[i]] = (res.reason as ApiError).message || 'failed';
+      });
+      setRunDetails(map);
+      setErrors(errs);
+      setLoaded(true);
+    } catch (e) {
+      setLoadError((e as ApiError).message || 'Failed to load sources');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const filteredSources = sources.filter(s => s.run_id === selectedRunId);
+  const sources: AggregatedSource[] = useMemo(() => {
+    const out: AggregatedSource[] = [];
+    for (const run of runs) {
+      const list = runDetails[run.id];
+      if (!list) continue;
+      for (const s of list) out.push({ ...s, run_topic: run.topic, run_id: run.id });
+    }
+    if (domainFilter.trim()) {
+      const needle = domainFilter.trim().toLowerCase();
+      return out.filter((s) => s.domain.toLowerCase().includes(needle) || s.title.toLowerCase().includes(needle));
+    }
+    return out;
+  }, [runDetails, runs, domainFilter]);
+
+  const error = (runsError as ApiError | null)?.message;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-white font-display">Source Explorer</h1>
-        <div className="flex items-center gap-2">
-          <select
-            value={selectedRunId ?? ''}
-            onChange={(e) => handleRunSelect(e.target.value)}
-            className="px-3 py-1.5 rounded-lg bg-surface-raised border border-surface-border text-sm text-slate-300 focus:border-indigo-500"
-          >
-            {runs.map(r => (
-              <option key={r.id} value={r.id}>
-                {r.topic.slice(0, 40)}{r.topic.length > 40 ? '...' : ''}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+    <div className="max-w-4xl mx-auto px-gutter-lg py-10 flex flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <span className="font-mono text-mono-sm text-on-surface-variant uppercase">EVIDENCE · SOURCES</span>
+        <h1 className="font-headline text-headline-xl text-on-surface">Explore sources</h1>
+        <p className="font-body text-body-md text-on-surface-variant">
+          Every URL your recent runs discovered, with scrape status and relevance.
+        </p>
+      </header>
 
-      {isLoading ? (
-        <div className="text-center py-12 text-slate-500">Loading sources...</div>
-      ) : filteredSources.length === 0 ? (
-        <div className="text-center py-16 glass-panel rounded-xl">
-          <Globe className="w-12 h-12 text-slate-600 mx-auto mb-4" />
-          <p className="text-slate-400">No sources for this run yet</p>
-          <p className="text-sm text-slate-600 mt-1">
-            Sources appear as the research pipeline searches and scrapes.
+      {error && (
+        <div role="alert" className="border border-error bg-error-container text-error rounded-md p-gutter-md font-body text-body-md">
+          {error}
+        </div>
+      )}
+
+      {runsLoading ? (
+        <div className="h-32 rounded-md bg-surface-container-low animate-pulse" aria-busy="true" />
+      ) : runs.length === 0 ? (
+        <div className="rounded-md border border-dashed border-outline bg-surface-container-low p-10 text-center flex flex-col items-center gap-3">
+          <span className="material-symbols-outlined text-display-lg text-outline-variant" aria-hidden="true">travel_explore</span>
+          <p className="font-headline text-headline-md text-on-surface">No sources yet</p>
+          <p className="font-body text-body-md text-on-surface-variant">
+            Sources appear here after your first research run searches the web.
           </p>
+          <Link to="/new" className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-teal-accent transition-colors duration-state-change">
+            Start a run
+          </Link>
+        </div>
+      ) : !loaded ? (
+        <div className="border border-outline-variant bg-surface-container rounded-md p-gutter-lg flex flex-col gap-3">
+          <p className="font-body text-body-md text-on-surface-variant">
+            Load the sources from your latest {runs.length} run{runs.length === 1 ? '' : 's'} (up to {MAX_RUNS}).
+          </p>
+          <button
+            type="button"
+            onClick={() => void loadAll(runs)}
+            disabled={loading}
+            className="self-start inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-teal-accent disabled:opacity-50 transition-colors duration-state-change"
+          >
+            <span className="material-symbols-outlined text-body-md" aria-hidden="true">download</span>
+            {loading ? 'Loading sources…' : 'Load sources'}
+          </button>
+          {loadError && <p role="alert" className="font-body text-body-sm text-error">{loadError}</p>}
+          {Object.entries(errors).map(([id, msg]) => (
+            <p key={id} className="font-mono text-mono-sm text-error">run {id.slice(0, 8)}: {msg}</p>
+          ))}
         </div>
       ) : (
-        <div className="glass-panel rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-surface-border text-left text-xs uppercase tracking-wider text-slate-500">
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Source</th>
-                  <th className="px-4 py-3">Domain</th>
-                  <th className="px-4 py-3 text-right">Rel.</th>
-                  <th className="px-4 py-3 text-right">Chars</th>
-                  <th className="px-4 py-3 text-right">Content</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredSources.map((source) => {
-                  const isExpanded = expandedSource === source.id;
-                  return (
-                    <React.Fragment key={source.id}>
-                      <motion.tr
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className={cn(
-                          'border-b border-surface-border/50 cursor-pointer hover:bg-surface-hover/60 transition-colors',
-                          isExpanded && 'bg-surface-hover/40'
-                        )}
-                        onClick={() => setExpandedSource(isExpanded ? null : source.id)}
-                      >
-                        <td className="px-4 py-3">
-                          <Badge status={source.status} size="sm" />
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <span className="text-slate-300 font-medium max-w-[280px] truncate">
-                              {source.title || source.url}
-                            </span>
-                            {source.error_reason && (
-                              <span className="text-xs text-rose-400 truncate max-w-[140px]">
-                                {source.error_reason}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-slate-500 font-mono text-xs">
-                          {source.domain}
-                        </td>
-                        <td className="px-4 py-3 text-right text-slate-400 font-mono">
-                          {source.relevance_score != null ? `${source.relevance_score.toFixed(2)}` : '—'}
-                        </td>
-                        <td className="px-4 py-3 text-right text-slate-500 font-mono">
-                          {source.char_count?.toLocaleString() ?? '0'}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <ChevronDown
-                            className={cn(
-                              'w-4 h-4 inline-block text-slate-400 transition-transform',
-                              isExpanded && 'rotate-180'
-                            )}
-                          />
-                        </td>
-                      </motion.tr>
-
-                      {isExpanded && (
-                        <motion.tr
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                        >
-                          <td colSpan={6} className="px-4 py-4 bg-surface-hover/30">
-                            <div className="space-y-3">
-                              {source.snippet && (
-                                <div>
-                                  <p className="text-xs uppercase tracking-wider text-slate-500 mb-1">
-                                    Snippet
-                                  </p>
-                                  <p className="text-sm text-slate-300">{source.snippet}</p>
-                                </div>
-                              )}
-                              <div>
-                                <p className="text-xs uppercase tracking-wider text-slate-500 mb-1">
-                                  Scraped Content
-                                </p>
-                                <p className="text-xs text-slate-400 font-mono whitespace-pre-wrap max-h-48 overflow-y-auto">
-                                  {source.scraped_content
-                                    ? source.scraped_content.slice(0, 1500) +
-                                      (source.scraped_content.length > 1500 ? '...' : '')
-                                    : 'No scraped content stored.'}
-                                </p>
-                              </div>
-                              <div className="flex items-center gap-3">
-                                <a
-                                  href={source.url}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:text-cyan-300"
-                                >
-                                  <ExternalLink className="w-3 h-3" />
-                                  Visit Source
-                                </a>
-                                <span className="text-xs text-slate-600 font-mono">
-                                  {new Date(source.created_at).toLocaleString()}
-                                </span>
-                              </div>
-                            </div>
-                          </td>
-                        </motion.tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
+        <>
+          <div className="flex items-center gap-3 px-4 py-2.5 rounded bg-surface-container-low border border-outline-variant focus-within:border-teal-accent">
+            <span className="material-symbols-outlined text-title-lg text-teal-accent" aria-hidden="true">filter_alt</span>
+            <input
+              type="search"
+              value={domainFilter}
+              onChange={(e) => setDomainFilter(e.target.value)}
+              placeholder="Filter by domain or title…"
+              aria-label="Filter sources"
+              className="w-full bg-transparent border-0 p-0 font-body text-body-md text-on-surface focus:ring-0 placeholder:text-outline"
+            />
+            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">{sources.length}</span>
           </div>
-        </div>
+
+          {sources.length === 0 ? (
+            <div className="rounded-md border border-dashed border-outline bg-surface-container-low p-8 text-center">
+              <p className="font-body text-body-md text-on-surface-variant">
+                {domainFilter ? 'No sources match that filter.' : 'The loaded runs had no stored sources.'}
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {sources.map((s, i) => (
+                <article
+                  key={`${s.run_id}-${s.id || s.url}-${i}`}
+                  className="border rounded-md bg-surface-container border-outline-variant p-gutter-md flex items-start justify-between gap-4 hover:border-teal-accent transition-colors duration-state-change"
+                >
+                  <div className="min-w-0 flex-1">
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-label text-label-lg text-on-surface hover:text-teal-accent block truncate">
+                      {s.title}
+                    </a>
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 font-mono text-mono-sm text-on-surface-variant">
+                      <span className="text-teal-accent">{s.domain}</span>
+                      <Link to={`/runs/${s.run_id}`} className="hover:underline truncate max-w-xs">
+                        from: {s.run_topic}
+                      </Link>
+                      {s.relevance_score != null && <span className="tabular-nums">{Math.round(s.relevance_score * 100)}/100 relevance</span>}
+                      {s.char_count > 0 && <span className="tabular-nums">{s.char_count.toLocaleString()} chars</span>}
+                    </div>
+                    {s.snippet && (
+                      <p className="mt-2 font-body text-body-sm text-on-surface-variant line-clamp-2">{s.snippet}</p>
+                    )}
+                  </div>
+                  <span className={cn(
+                    'px-2 py-0.5 rounded-full font-mono text-mono-sm shrink-0',
+                    s.status === 'scraped' ? 'bg-success-container text-on-success-container' :
+                    s.status === 'failed' ? 'bg-error-container text-error' :
+                    s.status === 'skipped' ? 'bg-warning-container text-warning' :
+                    'bg-surface-container-low text-on-surface-variant'
+                  )}>
+                    {s.status}
+                  </span>
+                </article>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

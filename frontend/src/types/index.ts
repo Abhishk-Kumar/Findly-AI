@@ -103,6 +103,8 @@ export interface ResearchCreatePayload {
   tone: ResearchTone;
   quality_bar: number;
   max_revisions: number;
+  sub_questions?: string[];
+  source_types?: string[];
 }
 
 export interface DashboardStats {
@@ -126,4 +128,27 @@ export interface ResearchStatusEvent {
   revision_count?: number;
   step_timings?: Record<string, number>;
   error_message?: string;
+}
+
+export type ClaimStatus = 'verified' | 'pending' | 'needs-review' | 'failed';
+
+export interface SelectedClaim {
+  id: string;
+  text: string;
+  verificationStatus: ClaimStatus;
+  sources: SourceItem[];
+  sectionTitle?: string;
+}
+
+export interface WorkspaceContext {
+  onClaimSelect: (claim: SelectedClaim | null) => void;
+}
+
+export interface NotificationItem {
+  id: string;
+  run_id: string;
+  kind: 'completed' | 'failed';
+  title: string;
+  body: string;
+  created_at: string;
 }

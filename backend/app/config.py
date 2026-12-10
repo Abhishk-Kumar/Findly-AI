@@ -1,11 +1,11 @@
 from functools import lru_cache
-from typing import List
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=str(Path(__file__).resolve().parent.parent / ".env"),
         env_file_encoding="utf-8",
         extra="ignore"
     )
@@ -19,19 +19,13 @@ class Settings(BaseSettings):
     # API Keys
     GROQ_API_KEY: str = ""
     TAVILY_API_KEY: str = ""
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
 
     # Database
     DATABASE_URL: str = "sqlite+aiosqlite:///./findly_research.db"
 
     # CORS
-    CORS_ORIGINS: List[str] = [
-        "http://localhost:5173",
-        "http://localhost:3000",
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:3000",
-        "*"
-    ]
+    CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
 
     # Pipeline Defaults
     DEFAULT_QUALITY_BAR: int = 7

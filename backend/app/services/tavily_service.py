@@ -20,6 +20,7 @@ class TavilyService:
         query: str,
         max_results: int = 6,
         search_depth: str = "advanced",
+        include_domains: Optional[List[str]] = None,
     ) -> List[Dict[str, Any]]:
         if not self.client:
             raise RuntimeError(
@@ -28,11 +29,14 @@ class TavilyService:
             )
 
         try:
-            response = self.client.search(
-                query=query,
-                search_depth=search_depth,
-                max_results=max_results,
-            )
+            kwargs: Dict[str, Any] = {
+                "query": query,
+                "search_depth": search_depth,
+                "max_results": max_results,
+            }
+            if include_domains:
+                kwargs["include_domains"] = include_domains
+            response = self.client.search(**kwargs)
             raw_results = response.get("results", [])
 
             deduped_sources = {}

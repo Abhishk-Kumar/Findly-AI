@@ -52,5 +52,8 @@ async def get_run_qa_history(
     db: AsyncSession = Depends(get_db),
 ):
     repo = ResearchRepository(db)
+    run = await repo.get_run_by_id(run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail="Research run not found")
     messages = await repo.list_qa_messages(run_id)
     return messages

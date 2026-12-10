@@ -1,0 +1,326 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace / Evidence Desk — Findly.AI</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  globalThis.tailwind = globalThis.tailwind || {};
+  globalThis.tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          'surface': '#F7F5F0',
+          'surface-container-low': '#F0EDE7',
+          'surface-container': '#FFFFFF',
+          'surface-container-high': '#EAE5DC',
+          'surface-container-highest': '#E2DDD2',
+          'on-surface': '#1B1A17',
+          'on-surface-variant': '#6E6A61',
+          'outline': '#D3CDC2',
+          'outline-variant': '#E6E1D8',
+          'primary': '#0F766E',
+          'on-primary': '#FFFFFF',
+          'primary-container': '#E6F4F1',
+          'on-primary-container': '#0F766E',
+          'teal-accent': '#0F766E',
+          'success': '#15803D',
+          'on-success': '#FFFFFF',
+          'success-container': '#DCFCE7',
+          'on-success-container': '#14532D',
+          'warning': '#B45309',
+          'on-warning': '#FFFFFF',
+          'warning-container': '#FEF3C7',
+          'on-warning-container': '#78350F',
+          'error': '#B91C1C',
+          'on-error': '#FFFFFF',
+          'error-container': '#FEE2E2',
+          'on-error-container': '#7F1D1D',
+        },
+        borderRadius: {
+          'sm': '4px',
+          'DEFAULT': '8px',
+          'md': '12px',
+          'lg': '16px',
+          'xl': '24px',
+          'full': '9999px',
+        },
+        spacing: {
+          'gutter-xs': '4px',
+          'gutter-sm': '8px',
+          'gutter-md': '16px',
+          'gutter-lg': '24px',
+          'gutter-xl': '32px',
+          'section': '48px',
+          'page-margin': '24px',
+          'rail-left': '240px',
+          'rail-right': '320px',
+          'document-measure': '42rem',
+        },
+        fontFamily: {
+          'display': ['"Fraunces"', 'sans-serif'],
+          'headline': ['"Fraunces"', 'sans-serif'],
+          'title': ['"Inter"', 'sans-serif'],
+          'body': ['"Inter"', 'sans-serif'],
+          'label': ['"Inter"', 'sans-serif'],
+          'mono': ['"JetBrains Mono"', 'monospace'],
+        },
+        fontSize: {
+          'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '600' }],
+          'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+          'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+          'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+          'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+          'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+          'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+          'body-lg': ['16px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+          'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+          'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+          'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+          'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+          'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+          'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+        },
+        transitionDuration: {
+          'state-change': '120ms',
+          'surface-enter': '220ms',
+          'surface-exit': '150ms',
+          'verification-cascade': '180ms',
+          'pipeline-draw': '420ms',
+          'citation-slide-in': '180ms',
+          'count-up': '600ms',
+          'reveal-once': '240ms',
+          'reduced-motion': '0ms',
+        },
+        transitionDelay: {
+          'state-change': '0ms',
+          'surface-enter': '0ms',
+          'surface-exit': '0ms',
+          'verification-cascade': '80ms',
+          'pipeline-draw': '0ms',
+          'citation-slide-in': '0ms',
+          'count-up': '0ms',
+          'reveal-once': '0ms',
+          'reduced-motion': '0ms',
+        },
+        transitionTimingFunction: {
+          'state-change': 'ease-out',
+          'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          'verification-cascade': 'ease-out',
+          'pipeline-draw': 'ease-out',
+          'citation-slide-in': 'cubic-bezier(0.2, 0, 0, 1)',
+          'count-up': 'ease-out',
+          'reveal-once': 'cubic-bezier(0.2, 0, 0, 1)',
+          'reduced-motion': 'linear',
+        },
+      },
+    },
+  };
+  if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    </style>
+  </head>
+  <body class="bg-surface text-on-surface font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+    <!-- Left Rail (240px): Research Threads (No tab-nav dashboard shell) -->
+    <aside class="w-rail-left shrink-0 border-r border-outline-variant bg-surface-container-low min-h-[1024px] flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+        <!-- Brand + Command Trigger -->
+        <div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded bg-surface-container border border-outline-variant flex items-center justify-center text-teal-accent">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">fact_check</span>
+            </span>
+            <span class="font-headline text-title-md text-on-surface">Findly.AI</span>
+          </div>
+          <span class="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant font-mono text-mono-sm text-on-surface-variant">Demo data</span>
+        </div>
+  
+        <button type="button" class="w-full flex items-center justify-between px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-teal-accent transition-colors duration-state-change">
+          <span class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md">New thread</span>
+          </span>
+          <span class="font-mono text-mono-sm opacity-90">⌘K</span>
+        </button>
+  
+        <div class="flex flex-col gap-1.5">
+          <span class="font-mono text-mono-sm text-on-surface-variant uppercase px-1">RESEARCH THREADS</span>
+  
+          <!-- Active Thread -->
+          <a href="#healthcare" class="p-2.5 rounded bg-surface-container border border-teal-accent flex flex-col gap-1">
+            <span class="font-label text-label-md text-on-surface">Impact of AI on healthcare</span>
+            <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+              <span class="text-teal-accent">88% Verified</span>
+              <span class="text-on-surface-variant">Complete</span>
+            </div>
+          </a>
+  
+          <a href="#drug-discovery" class="p-2.5 rounded hover:bg-surface-container border border-transparent hover:border-outline-variant flex flex-col gap-1 transition-colors duration-state-change">
+            <span class="font-label text-label-md text-on-surface">AI in drug discovery</span>
+            <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+              <span class="text-on-success-container">81% Verified</span>
+              <span class="text-on-surface-variant">Complete</span>
+            </div>
+          </a>
+  
+          <a href="#llm-eval" class="p-2.5 rounded hover:bg-surface-container border border-transparent hover:border-outline-variant flex flex-col gap-1 transition-colors duration-state-change">
+            <span class="font-label text-label-md text-on-surface">LLM evaluation methods</span>
+            <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+              <span class="text-on-warning-container">64%</span>
+              <span class="text-on-warning-container">Needs review</span>
+            </div>
+          </a>
+  
+          <a href="#climate-india" class="p-2.5 rounded hover:bg-surface-container border border-transparent hover:border-outline-variant flex flex-col gap-1 transition-colors duration-state-change">
+            <span class="font-label text-label-md text-on-surface">Climate adaptation in India</span>
+            <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+              <span class="text-on-success-container">79% Verified</span>
+              <span class="text-on-surface-variant">Complete</span>
+            </div>
+          </a>
+        </div>
+      </div>
+  
+      <!-- User Initials AK + Stack -->
+      <div class="pt-3 border-t border-outline-variant flex flex-col gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center font-mono text-mono-sm text-on-surface">AK</span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-on-surface">Researcher AK</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant">Gate ≥ 7/10 · 3 rev</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  
+    <!-- Centre Column: Typeset Report Document (~68ch measure) -->
+    <main class="flex-1 min-w-0 py-gutter-lg px-gutter-xl flex flex-col items-center">
+      <article class="w-full max-w-document-measure bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Document Top Meta -->
+        <header class="flex flex-col gap-3 pb-gutter-md border-b border-outline-variant">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm tabular-nums">Verified claims 14/16 (88%)</span>
+              <span class="px-2 py-0.5 rounded-full bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface-variant">Demo data</span>
+            </div>
+            <span class="font-mono text-mono-sm text-teal-accent tabular-nums">Quality 8.4/10</span>
+          </div>
+          <h1 class="font-headline text-headline-lg text-on-surface">Impact of AI on healthcare</h1>
+          <p class="font-mono text-mono-sm text-on-surface-variant">
+            Verification cascade: checks appear in order, ~80ms stagger, soft pulse.
+          </p>
+        </header>
+  
+        <!-- Section 1 with Selected/Flagged Claim -->
+        <section class="flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-on-surface">1. Diagnostic Imaging &amp; Clinical Triage</h2>
+  
+          <!-- Selected Claim Highlighted -->
+          <div class="p-3 rounded bg-primary-container border border-teal-accent flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-title-md text-success mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+            <p class="font-body text-body-md text-on-surface leading-relaxed">
+              Peer-reviewed hospital syntheses demonstrate faster radiology triage when deep learning models prioritize high-risk imaging queues for clinician review
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-surface-container border border-teal-accent text-teal-accent font-mono text-mono-sm">[1]</span>.
+            </p>
+          </div>
+  
+          <div class="flex items-start gap-2.5 px-3">
+            <span class="material-symbols-outlined text-title-md text-success mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+            <p class="font-body text-body-md text-on-surface leading-relaxed">
+              In dermatology and chest radiography benchmarks, convolutional networks match board-certified specialist sensitivity
+              <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">[3]</span>
+              <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">[4]</span>.
+            </p>
+          </div>
+  
+          <div class="flex items-start gap-2.5 px-3 py-2 rounded bg-warning-container border border-outline-variant">
+            <span class="material-symbols-outlined text-title-md text-on-warning-container mt-0.5 shrink-0" aria-hidden="true">warning</span>
+            <p class="font-body text-body-md text-on-warning-container leading-relaxed">
+              Hospital-wide cost reductions remain difficult to isolate because most studies use retrospective cohorts rather than randomized trials
+              <span class="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant text-on-surface font-mono text-mono-sm">[1]</span>
+              <span class="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant text-on-surface font-mono text-mono-sm">[2]</span>.
+            </p>
+          </div>
+        </section>
+  
+        <!-- Disagreements -->
+        <section class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-3">
+          <span class="font-mono text-mono-sm text-on-surface-variant uppercase">WHAT SOURCES DISAGREE ON</span>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-surface-container border border-outline-variant rounded p-3 flex flex-col gap-1">
+              <span class="font-mono text-mono-sm text-teal-accent">DIAGNOSTIC ACCURACY</span>
+              <p class="font-body text-body-sm text-on-surface">Benchmarks match specialist sensitivity in controlled imaging datasets [3] [4].</p>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded p-3 flex flex-col gap-1">
+              <span class="font-mono text-mono-sm text-warning">GENERALISABILITY</span>
+              <p class="font-body text-body-sm text-on-surface">Retrospective evidence leaves real-world multi-site generalisability unproven [1] [2] [5].</p>
+            </div>
+          </div>
+        </section>
+  
+        <!-- References -->
+        <section class="pt-gutter-md border-t border-outline-variant flex flex-col gap-2">
+          <span class="font-mono text-mono-sm text-on-surface-variant uppercase">REFERENCES (6)</span>
+          <ol class="flex flex-col gap-1.5 font-body text-body-sm text-on-surface">
+            <li><span class="font-mono text-teal-accent">[1]</span> PMC11702416 &#34;The Impact of Artificial Intelligence on Healthcare&#34; · <span class="font-mono">92/100 · Peer-reviewed · 2024</span></li>
+            <li><span class="font-mono text-teal-accent">[2]</span> Topol, Nature Medicine 2019 &#34;High-performance medicine&#34; · <span class="font-mono">94/100 · Peer-reviewed</span></li>
+            <li><span class="font-mono text-teal-accent">[3]</span> Esteva et al., Nature 2017 dermatologist-level skin cancer classification · <span class="font-mono">90/100 · Peer-reviewed</span></li>
+            <li><span class="font-mono text-teal-accent">[4]</span> Rajpurkar et al., CheXNet, arXiv:1711.05225, 2017 · <span class="font-mono">85/100 · Preprint</span></li>
+            <li><span class="font-mono text-teal-accent">[5]</span> WHO &#34;Ethics and governance of artificial intelligence for health&#34; 2021 · <span class="font-mono">95/100 · Guidance</span></li>
+            <li><span class="font-mono text-teal-accent">[6]</span> FDA AI/ML-enabled medical devices guidance · <span class="font-mono">88/100 · Guidance</span></li>
+          </ol>
+        </section>
+      </article>
+    </main>
+  
+    <!-- Right Rail (320px): Evidence Panel for Selected Claim -->
+    <aside class="w-rail-right shrink-0 border-l border-outline-variant bg-surface-container min-h-[1024px] p-gutter-lg flex flex-col gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+        <span class="font-mono text-mono-sm text-on-surface-variant uppercase">EVIDENCE PANEL</span>
+        <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm">Claim #1</span>
+      </div>
+  
+      <div class="flex flex-col gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">PMC11702416</span>
+          <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm">Peer-reviewed</span>
+        </div>
+        <h2 class="font-headline text-headline-md text-on-surface">The Impact of Artificial Intelligence on Healthcare</h2>
+      </div>
+  
+      <!-- Credibility & Freshness -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="bg-surface-container-low border border-outline-variant rounded p-2.5 flex flex-col">
+          <span class="font-mono text-mono-sm text-on-surface-variant">CREDIBILITY</span>
+          <span class="font-mono text-title-lg text-teal-accent tabular-nums">92/100</span>
+        </div>
+        <div class="bg-surface-container-low border border-outline-variant rounded p-2.5 flex flex-col">
+          <span class="font-mono text-mono-sm text-on-surface-variant">FRESHNESS</span>
+          <span class="font-mono text-title-lg text-on-surface tabular-nums">2024</span>
+        </div>
+      </div>
+  
+      <!-- Exact Supporting Passage Highlighted in Teal -->
+      <div class="flex flex-col gap-2">
+        <span class="font-mono text-mono-sm text-on-surface-variant uppercase">SUPPORTING PASSAGE</span>
+        <blockquote class="p-3 rounded bg-primary-container border border-teal-accent font-body text-body-sm text-on-surface leading-relaxed">
+          &#34;Automated queue prioritization in hospital radiology departments measurably reduced time-to-read for critical findings when paired with clinician oversight, though net economic savings require prospective multi-center evaluation.&#34;
+        </blockquote>
+      </div>
+  
+      <!-- Grounded Metadata -->
+      <div class="mt-auto pt-gutter-md border-t border-outline-variant flex flex-col gap-1.5 font-mono text-mono-sm text-on-surface-variant">
+        <span>Citation slide-in: 180ms</span>
+        <span>Stack: React + FastAPI + LangGraph + Tavily + Groq</span>
+      </div>
+    </aside>
+  
+  
+  
+  </body></html>

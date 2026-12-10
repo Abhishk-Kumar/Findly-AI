@@ -1,19 +1,55 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, Request, status, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from backend.app.config import get_settings
-from backend.app.database.session import init_db
+from backend.app.database.session import init_db, AsyncSessionLocal
+from backend.app.database.repository import ResearchRepository
 from backend.app.api.router import api_router
+from backend.app.services.research_runner import execute_research_run_async
+
+NON_TERMINAL_STATUSES = (
+    "queued",
+    "searching",
+    "selecting_sources",
+    "scraping",
+    "analyzing",
+    "writing",
+    "critiquing",
+    "revising",
+)
+
 
 settings = get_settings()
+
+
+async def _recover_stuck_runs():
+    """Mark any run left in a non-terminal state after a server restart as failed."""
+    async with AsyncSessionLocal() as session:
+        repo = ResearchRepository(session)
+        from sqlalchemy import select
+        from backend.app.database.models import ResearchRun
+
+        stmt = select(ResearchRun).where(ResearchRun.status.in_(NON_TERMINAL_STATUSES))
+        result = await session.execute(stmt)
+        stuck = result.scalars().all()
+        for run in stuck:
+            await repo.update_run_progress(
+                run_id=run.id,
+                status="failed",
+                current_step="Interrupted by server restart",
+                progress_pct=100,
+                error_message="Run was left in a non-terminal state when the server restarted. Retry to resume.",
+            )
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Initialize SQLite tables
     await init_db()
+    # Recover runs interrupted by a previous restart
+    await _recover_stuck_runs()
     yield
 
 
@@ -27,9 +63,10 @@ app = FastAPI(
 )
 
 # CORS configuration
+cors_origins = [o.strip() for o in settings.CORS_ORIGINS.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

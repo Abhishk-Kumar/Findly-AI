@@ -21,6 +21,8 @@ class ResearchState(TypedDict, total=False):
     tone: str
     quality_bar: int
     max_revisions: int
+    sub_questions: List[str]
+    source_types: List[str]
 
     status: str
     current_step: str

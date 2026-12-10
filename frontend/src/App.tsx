@@ -1,47 +1,58 @@
 import React from 'react';
-import { Header } from './components/layout/Header';
-import { DashboardPage } from './pages/DashboardPage';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { LayoutShell } from './components/layout/LayoutShell';
+import { LandingPage } from './pages/LandingPage';
 import { NewResearchPage } from './pages/NewResearchPage';
-import { HistoryPage } from './pages/HistoryPage';
-import { BookmarksPage } from './pages/BookmarksPage';
 import { ExploreSourcesPage } from './pages/ExploreSourcesPage';
+import { BookmarksPage } from './pages/BookmarksPage';
+import { LiveRunPage } from './pages/LiveRunPage';
 import { ReportsPage } from './pages/ReportsPage';
+import { NotificationsPage } from './pages/NotificationsPage';
+import { RunsPage } from './pages/RunsPage';
+import './index.css';
 
 const App: React.FC = () => {
-  const [activeTab, setActiveTab] = React.useState('dashboard');
-
-  const renderPage = () => {
-    switch (activeTab) {
-      case 'dashboard':
-        return <DashboardPage />;
-      case 'new':
-        return <NewResearchPage />;
-      case 'explore':
-        return <ExploreSourcesPage />;
-      case 'reports':
-        return <ReportsPage />;
-      case 'bookmarks':
-        return <BookmarksPage />;
-      case 'history':
-        return <HistoryPage />;
-      default:
-        return <DashboardPage />;
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-background text-slate-200">
-      <Header activeTab={activeTab} onTabChange={setActiveTab} />
-      <main className="container mx-auto px-4 py-6">
-        {renderPage()}
-      </main>
-      <footer className="mt-12 border-t border-surface-border py-6 text-center text-xs text-slate-500 font-mono">
-        <div className="container mx-auto px-4">
-          <p>Findly.AI • AI‑Driven Research Workspace v2.0 • Built with React + Vite + FastAPI + LangGraph</p>
-          <p className="mt-1">Quality‑gate revision loop • SSRF‑protected scraping • Grounded Q&A • Portfolio‑grade UI</p>
-        </div>
-      </footer>
-    </div>
+    <Router>
+      <div className="min-h-screen bg-surface text-on-surface">
+        <Routes>
+          {/* Landing page - no layout shell */}
+          <Route path="/" element={<LandingPage />} />
+
+          {/* Workspace pages with layout shell */}
+          <Route element={<LayoutShell headerTitle="Runs" />}>
+            <Route path="/runs" element={<RunsPage />} />
+            <Route path="/threads" element={<RunsPage />} />
+          </Route>
+
+          <Route element={<LayoutShell headerTitle="New Research" headerVariant="new-research" />}>
+            <Route path="/new" element={<NewResearchPage />} />
+          </Route>
+
+          <Route element={<LayoutShell headerTitle="Live Run" headerVariant="live-run" />}>
+            <Route path="/runs/:id" element={<LiveRunPage />} />
+          </Route>
+
+          <Route element={<LayoutShell headerTitle="Sources" />}>
+            <Route path="/sources" element={<ExploreSourcesPage />} />
+          </Route>
+
+          <Route element={<LayoutShell headerTitle="Bookmarks" />}>
+            <Route path="/bookmarks" element={<BookmarksPage />} />
+          </Route>
+
+          <Route element={<LayoutShell headerTitle="Reports" />}>
+            <Route path="/reports" element={<ReportsPage />} />
+          </Route>
+
+          <Route element={<LayoutShell headerTitle="Notifications" />}>
+            <Route path="/notifications" element={<NotificationsPage />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
+    </Router>
   );
 };
 

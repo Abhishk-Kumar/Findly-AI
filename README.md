@@ -1,150 +1,101 @@
-# Findly.AI – AI‑Driven Research Workspace v2.0
+# Findly.AI — AI Research Workspace
 
-**Production‑grade autonomous research platform** powered by LangGraph state machines, multi‑source intelligence, quality‑gated revision loops, and a premium React UI.
+Autonomous research platform: LangGraph orchestration, multi-source intelligence, quality-gated revision loops, and a premium React UI. Every screen renders real backend data — no mocks, no demo badges.
 
-*Transform a research question into a polished report in minutes—not days.*
+## Architecture
 
-## 🚀 Key Architecture
+- **Backend**: FastAPI + LangGraph 8-node StateGraph + Groq (openai/gpt-oss-120b default, overridable via `GROQ_MODEL`) + Tavily search
+- **Frontend**: React 19 + Vite + TypeScript + Tailwind CSS + Framer Motion + TanStack Query
+- **Data**: SQLite (async SQLAlchemy) — runs, bookmarks, Q&A, notifications
+- **Real-time**: Server-Sent Events for pipeline progress
 
-- **Backend**: FastAPI + LangGraph + SQLAlchemy async + Groq Llama‑3.3‑70B
-- **Frontend**: React + Vite + TypeScript + Tailwind CSS + Framer Motion  
-- **Orchestration**: 8‑node LangGraph StateGraph with conditional revision edges
-- **Data Persistence**: SQLite (async) with full CRUD, bookmarks, Q&A history
-- **Security**: SSRF‑protected scraper, URL scheme validation, API key sanitization
-
-## ✨ Core Features
-
-**🧠 Intelligent Research Pipeline**  
-1. **Search** – Tavily‑powered multi‑source discovery  
-2. **Select & Scrape** – BeautifulSoup + SSRF guard blocks private IPs  
-3. **Analyze & Synthesize** – Groq Llama‑3.3‑70B processes sources  
-4. **Write Draft** – Tonally‑adjusted (Formal/Technical/Conversational/Executive)  
-5. **Critique** – AI critic scores draft (1‑10)  
-6. **Quality Gate** – If score < `quality_bar` (default 7) and `revision_count < max_revisions` → revise  
-7. **Finalize** – Export‑ready report with citations  
-
-**⚙️ Production‑Ready Systems**  
-- **Revision Loop** – Auto‑retry up to `max_revisions` (default 3)  
-- **Streaming Status** – Server‑Sent Events (SSE) for real‑time progress  
-- **Grounded Q&A** – Ask follow‑up questions anchored to scraped sources  
-- **Bookmark Findings** – Save key quotes, export later  
-- **PDF/Markdown Export** – One‑click downloads  
-
-**🎨 Premium UI/UX**  
-- Glass panels, gradient borders, custom scrollbars  
-- Pipeline visualizer with real‑time status  
-- Source explorer with scraped content preview  
-- Dashboard with metrics (avg score, duration, runs)  
-- Fully responsive, dark‑mode only  
-
-## 📁 Project Structure
+## Project structure
 
 ```
-Findly‑AI/
+Findly-AI/
 ├── backend/
 │   ├── app/
-│   │   ├── config.py              # Settings & CORS
-│   │   ├── database/              # SQLAlchemy models, async session
-│   │   ├── graph/                 # LangGraph StateGraph + nodes
-│   │   ├── services/              # Tavily, scraper, LLM, research runner
-│   │   ├── api/endpoints/         # REST + SSE endpoints
-│   │   └── main.py                # FastAPI app + lifespan
-│   └── tests/                     # 12 comprehensive pytest tests
+│   │   ├── config.py          # Settings, CORS, API keys
+│   │   ├── database/          # SQLAlchemy async models/session
+│   │   ├── graph/             # LangGraph StateGraph + 8 nodes
+│   │   ├── services/          # Tavily, scraper, LLM, research runner
+│   │   ├── api/endpoints/     # REST + SSE endpoints
+│   │   └── main.py            # FastAPI app
+│   └── tests/                 # 12 pytest tests
 ├── frontend/
+│   ├── public/
+│   │   ├── fonts/             # Self-hosted Fraunces, Inter, JetBrains Mono, Material Symbols
+│   │   └── fonts.css
 │   ├── src/
-│   │   ├── components/            # Button, Badge, Header
-│   │   ├── pages/                 # Dashboard, New Research, History, etc.
-│   │   ├── services/api.ts        # Typed REST + SSE client
-│   │   ├── types/index.ts         # TypeScript interfaces
-│   │   └── lib/utils.ts           # Utility functions
-│   └── public/                    # Icons, static assets
-├── requirements.txt               # Python dependencies
-├── pyproject.toml                 # Project config
-└── README.md                      # This file
+│   │   ├── components/layout/ # Responsive shell (rail/drawer), header, sidebars
+│   │   ├── components/report/ # Report renderer
+│   │   ├── hooks/             # Query, debounce, media-query, document title
+│   │   ├── lib/               # API client, claims, pipeline, markdown, utils
+│   │   ├── pages/             # All screens: Landing, Dashboard, New Research, Live Run, History, Bookmarks, Sources, Reports, Notifications
+│   │   ├── providers/         # QueryClient provider
+│   │   ├── App.tsx            # Routes
+│   │   └── main.tsx
+│   ├── index.html
+│   ├── tailwind.config.js
+│   ├── vite.config.ts
+│   └── .env.example           # VITE_API_BASE_URL
+├── backend/.env.example       # GROQ_API_KEY, TAVILY_API_KEY
+├── pyproject.toml
+├── uv.lock
+├── findly_research.db
+└── audit/                     # Reference + e2e screenshots (verified)
 ```
 
-## 🚦 Quick Start
+## Quick start
 
-### 1. Clone & Setup
+### 1. Backend
 
 ```bash
-git clone <repo-url>
 cd Findly-AI
+cp backend/.env.example backend/.env   # then add GROQ_API_KEY + TAVILY_API_KEY
+uv run uvicorn backend.app.main:app --port 8000
+```
 
-# Python environment
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+### 2. Frontend
 
-# Frontend
+```bash
 cd frontend
+cp .env.example .env.local  # set VITE_API_BASE_URL if not http://localhost:8000
 npm install
-cd ..
+npm run dev                 # http://localhost:5173
 ```
 
-### 2. Configure API Keys
-
-Create `.env` in project root:
-
-```env
-GROQ_API_KEY=your_groq_key
-TAVILY_API_KEY=your_tavily_key
-```
-
-### 3. Start Services
-
-**Backend** (FastAPI on http://localhost:8000):
+### 3. Verify
 
 ```bash
-source .venv/bin/activate
-cd backend
-python -m uvicorn app.main:app --reload
+npm run lint            # oxlint — clean
+npm run build           # tsc + vite build
+uv run pytest backend/tests -q   # 12 passing
 ```
 
-**Frontend** (React on http://localhost:5173):
-
-```bash
-cd frontend
-npm run dev
-```
-
-### 4. Test the System
-
-1. Open http://localhost:5173  
-2. Click **New Research**  
-3. Enter topic: *"Neuromorphic Computing Architectures"*  
-4. Select depth: *Standard*, tone: *Technical*  
-5. Click **Start Research Run**  
-6. Watch the pipeline progress via SSE  
-7. When completed, view report, bookmark findings, export PDF  
-
-## 🧪 Testing
-
-All 12 backend tests pass:
-
-```bash
-cd backend
-python -m pytest tests/ -v
-```
-
-Tests include:
-- Graph workflow logic (quality gate, revision decisions)  
-- Scraper security (SSRF blocks, scheme validation)  
-- API endpoints (CRUD, SSE, bookmarks, stats)  
-- Repository layer (async SQLAlchemy)  
-
-## 🔧 API Reference
+## API reference
 
 | Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/research` | POST | Create new research run |
-| `/api/research/{id}/stream` | GET | SSE stream of pipeline status |
-| `/api/research/{id}/qa` | POST | Ask grounded follow‑up question |
-| `/api/research/{id}/bookmarks` | POST | Bookmark a finding |
-| `/api/bookmarks` | GET | List all bookmarks |
+|---|---|---|
+| `/health` | GET | Health check |
+| `/api/research` | POST | Create research run |
+| `/api/research` | GET | List runs (supports `?q=`, `?status=`) |
+| `/api/research/{id}` | GET / DELETE | Run detail / delete |
+| `/api/research/{id}/stream` | GET | SSE pipeline progress |
+| `/api/research/{id}/qa` | POST / GET | Grounded Q&A |
+| `/api/bookmarks` | POST / GET | Bookmark findings / list |
+| `/api/bookmarks/{id}` | DELETE | Remove bookmark |
+| `/api/research/{id}/export/pdf\|md` | GET | Download report |
+| `/api/notifications` | GET | Run notifications |
 | `/api/stats` | GET | Dashboard metrics |
-| `/api/research/{id}/export/pdf` | GET | Download PDF report |
-| `/api/research/{id}/export/md` | GET | Download Markdown report |
+
+## Verification
+
+Keys are configured in `backend/.env` and a real research run completed (`openai/gpt-oss-120b`,
+final_score 7/10). All screenshots captured at 1440×900, 1024×768 and 390×844 viewports covering
+landing, dashboard, new-research, history, sources, bookmarks, notifications and the failure-state
+uv run pytest backend/tests -q   # 12 passing
+```
 
 ## 🎯 Quality Gate & Revision Loop
 
@@ -164,35 +115,31 @@ else:
 
 ## 🛡️ Security
 
-- **SSRF Protection**: Blocks `localhost`, `127.*`, `192.168.*`, `10.*`, `172.16.*`  
-- **URL Scheme Validation**: Only `http://` and `https://` allowed  
-- **API Key Sanitization**: Errors strip `gsk_`, `tvly-`, `Bearer ` prefixes  
-- **CORS**: Configured for `localhost:5173` and `localhost:3000`  
+- **SSRF Protection**: Blocks `localhost`, `127.*`, `192.168.*`, `10.*`, `172.16.*`
+- **URL Scheme Validation**: Only `http://` and `https://` allowed
+- **API Key Sanitization**: Errors strip `gsk_`, `tvly-`, `Bearer ` prefixes
+- **CORS**: Configured for `localhost:5173` and `localhost:3000`
 
 ## 📈 Dashboard Metrics
 
-- Total runs / completed / failed  
-- Average critic score (1‑10)  
-- Average duration (seconds)  
-- Total sources scraped  
-- Total bookmarks saved  
+- Total runs / completed / failed
+- Average critic score (1‑10)
+- Average duration (seconds)
+- Total sources scraped
+- Total bookmarks saved
 
 ## 🚀 Deployment Notes
 
 **Backend**:
-- Use `uvicorn` with `--workers` for production  
-- Set `ENVIRONMENT=production` in `.env`  
-- Consider PostgreSQL for `DATABASE_URL`  
+- Use `uvicorn` with `--workers` for production
+- Set `ENVIRONMENT=production` in `.env`
+- Consider PostgreSQL for `DATABASE_URL`
 
 **Frontend**:
-- Build with `npm run build` (output in `dist/`)  
-- Serve via Nginx, Vercel, Netlify, or similar  
-- Set `VITE_API_BASE_URL` environment variable  
+- Build with `npm run build` (output in `dist/`)
+- Serve via Nginx, Vercel, Netlify, or similar
+- Set `VITE_API_BASE_URL` environment variable
 
 ## 📄 License
 
 MIT
-
----
-
-**Findly.AI** transforms raw queries into polished intelligence—automating research while keeping the human in the loop.

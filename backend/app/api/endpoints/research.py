@@ -39,6 +39,8 @@ async def create_research_run(
         tone=run.tone,
         quality_bar=run.quality_bar,
         max_revisions=run.max_revisions,
+        sub_questions=req.sub_questions,
+        source_types=req.source_types,
     )
 
     # Re-fetch with loaded relationships
@@ -102,3 +104,42 @@ async def delete_research_run(
     if not success:
         raise HTTPException(status_code=404, detail="Research run not found")
     return None
+
+
+@router.post("/{run_id}/retry", response_model=ResearchRunDetail, status_code=200)
+async def retry_research_run(
+    run_id: str,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+):
+    repo = ResearchRepository(db)
+    run = await repo.get_run_by_id(run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail="Research run not found")
+    if run.status not in ("failed",):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot retry a run in status '{run.status}'. Only failed runs can be retried.",
+        )
+
+    # Reset run to queued and re-launch the graph
+    await repo.update_run_progress(
+        run_id=run.id,
+        status="queued",
+        current_step="Queued",
+        progress_pct=5,
+        error_message=None,
+    )
+    background_tasks.add_task(
+        execute_research_run_async,
+        run_id=run.id,
+        topic=run.topic,
+        depth=run.depth,
+        tone=run.tone,
+        quality_bar=run.quality_bar,
+        max_revisions=run.max_revisions,
+        sub_questions=[],  # re-run with stored topic; sub_questions not persisted on run model
+        source_types=[],
+    )
+    detailed_run = await repo.get_run_by_id(run.id)
+    return detailed_run

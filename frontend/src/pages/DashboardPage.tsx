@@ -1,200 +1,197 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, Search, Clock, FileText, Sparkles, TrendingUp, BarChart, Zap, Users, Globe, BookOpen } from 'lucide-react';
-import { Button } from '../components/common/Button';
-import { Badge } from '../components/common/Badge';
-import { apiService } from '../services/api';
-import type { ResearchRunSummary, DashboardStats } from '../types';
+import { useStats, useRuns, useDeleteRun } from '../hooks/useQueries';
+import { ApiError } from '../services/api';
 import { cn } from '../lib/utils';
+import type { PipelineStatus, ResearchRunSummary } from '../types';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+
+const statusMeta: Record<PipelineStatus, { label: string; className: string; dot: string }> = {
+  queued: { label: 'Queued', className: 'bg-surface-container-low border-outline-variant text-on-surface-variant', dot: 'bg-outline' },
+  searching: { label: 'Searching', className: 'bg-primary-container border-teal-accent text-on-primary-container', dot: 'bg-teal-accent animate-pulse' },
+  selecting_sources: { label: 'Selecting sources', className: 'bg-primary-container border-teal-accent text-on-primary-container', dot: 'bg-teal-accent animate-pulse' },
+  scraping: { label: 'Scraping', className: 'bg-primary-container border-teal-accent text-on-primary-container', dot: 'bg-teal-accent animate-pulse' },
+  analyzing: { label: 'Analyzing', className: 'bg-primary-container border-teal-accent text-on-primary-container', dot: 'bg-teal-accent animate-pulse' },
+  writing: { label: 'Writing', className: 'bg-primary-container border-teal-accent text-on-primary-container', dot: 'bg-teal-accent animate-pulse' },
+  critiquing: { label: 'Critiquing', className: 'bg-primary-container border-teal-accent text-on-primary-container', dot: 'bg-teal-accent animate-pulse' },
+  revising: { label: 'Revising', className: 'bg-warning-container border-warning text-warning', dot: 'bg-warning animate-pulse' },
+  completed: { label: 'Complete', className: 'bg-success-container border-teal-accent text-success', dot: 'bg-success' },
+  failed: { label: 'Failed', className: 'bg-error-container border-error text-error', dot: 'bg-error' },
+};
+
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+const RunRow: React.FC<{ run: ResearchRunSummary; onDelete: (id: string) => void; deleting: boolean }> = ({
+  run,
+  onDelete,
+  deleting,
+}) => {
+  useDocumentTitle('Dashboard');
+  const meta = statusMeta[run.status];
+  const isActive = run.status !== 'completed' && run.status !== 'failed';
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.18 }}
+      className={cn(
+        'group border rounded-md bg-surface-container hover:border-teal-accent transition-colors duration-state-change',
+        meta.className
+      )}
+    >
+      <Link to={`/runs/${run.id}`} className="block p-gutter-md">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-label text-label-lg text-on-surface truncate">{run.topic}</span>
+              <span className={cn('inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border font-mono text-mono-sm', meta.className)}>
+                <span className={cn('w-1.5 h-1.5 rounded-full', meta.dot)} />
+                {meta.label}
+              </span>
+            </div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              <span>{run.depth} · {run.tone}</span>
+              <span>{run.sources_count} sources</span>
+              <span>{run.total_words} words</span>
+              <span>{formatDate(run.created_at)}</span>
+            </div>
+          </div>
+          <div className="text-right shrink-0">
+            <div className="font-mono text-title-lg text-teal-accent tabular-nums">
+              {run.final_score != null ? run.final_score.toFixed(1) : run.initial_score != null ? run.initial_score.toFixed(1) : '—'}
+            </div>
+            <div className="font-mono text-mono-sm text-on-surface-variant">{isActive ? `${run.progress_pct}%` : 'score'}</div>
+          </div>
+        </div>
+        {isActive && (
+          <div className="mt-3 h-1 rounded-full bg-surface-container-low overflow-hidden">
+            <div
+              className="h-full bg-teal-accent transition-all duration-500"
+              style={{ width: `${Math.max(run.progress_pct, 4)}%` }}
+            />
+          </div>
+        )}
+      </Link>
+      <div className="px-gutter-md pb-2 flex justify-end opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+        <button
+          type="button"
+          onClick={() => onDelete(run.id)}
+          disabled={deleting}
+          className="font-mono text-mono-sm text-on-surface-variant hover:text-error disabled:opacity-50"
+        >
+          {deleting ? 'deleting…' : 'delete'}
+        </button>
+      </div>
+    </motion.div>
+  );
+};
 
 export const DashboardPage: React.FC = () => {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [recentRuns, setRecentRuns] = useState<ResearchRunSummary[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: stats, isLoading: statsLoading, error: statsError } = useStats();
+  const { data: runs = [], isLoading: runsLoading, error: runsError } = useRuns({ limit: 20 });
+  const deleteRun = useDeleteRun();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setIsLoading(true);
-      try {
-        const [statsData, runsData] = await Promise.all([
-          apiService.getStats(),
-          apiService.listResearch({ limit: 5 }),
-        ]);
-        setStats(statsData);
-        setRecentRuns(runsData);
-      } catch (error) {
-        console.error('Failed to fetch dashboard data', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
+  const isLoading = statsLoading || runsLoading;
+  const error = (statsError || runsError) as ApiError | null;
 
   const statCards = [
-    {
-      title: 'Total Runs',
-      value: stats?.total_runs ?? 0,
-      icon: FileText,
-      color: 'from-indigo-600 to-indigo-800',
-      bg: 'bg-indigo-900/20',
-    },
-    {
-      title: 'Completed',
-      value: stats?.completed_runs ?? 0,
-      icon: TrendingUp,
-      color: 'from-emerald-600 to-emerald-800',
-      bg: 'bg-emerald-900/20',
-    },
-    {
-      title: 'Avg Score',
-      value: stats?.avg_score ? stats.avg_score.toFixed(1) : '—',
-      icon: BarChart,
-      color: 'from-cyan-600 to-cyan-800',
-      bg: 'bg-cyan-900/20',
-    },
-    {
-      title: 'Avg Duration',
-      value: stats?.avg_duration_seconds ? `${(stats.avg_duration_seconds / 60).toFixed(1)}m` : '—',
-      icon: Clock,
-      color: 'from-amber-600 to-amber-800',
-      bg: 'bg-amber-900/20',
-    },
+    { label: 'Total runs', value: stats?.total_runs, suffix: '' },
+    { label: 'Completed', value: stats?.completed_runs, suffix: '' },
+    { label: 'Avg quality score', value: stats?.avg_score, suffix: '/10' },
+    { label: 'Sources collected', value: stats?.total_sources, suffix: '' },
+    { label: 'Bookmarks', value: stats?.total_bookmarks, suffix: '' },
+    { label: 'Avg duration', value: stats?.avg_duration_seconds, suffix: 's' },
   ];
 
   return (
-    <div className="space-y-8">
-      {/* Hero Banner */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-2xl border border-surface-border bg-gradient-to-br from-surface-raised to-background p-8 shadow-elevated"
-      >
-        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-indigo-500/5 to-cyan-500/5 blur-3xl" />
-        <div className="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div>
-            <h1 className="text-3xl font-bold text-white font-display mb-2">
-              AI‑Driven Research, <span className="text-indigo-400">Elevated</span>
-            </h1>
-            <p className="text-slate-400 max-w-2xl">
-              Findly orchestrates multi‑source research with quality‑gate revision loops,
-              grounded Q&A, and export‑ready reports—powered by LangGraph state machines.
-              Zero boilerplate, premium UI.
-            </p>
-            <div className="flex flex-wrap gap-3 mt-6">
-              <Button variant="primary" icon={<Sparkles className="w-4 h-4" />}>
-                New Research Run
-              </Button>
-              <Button variant="outline" icon={<BookOpen className="w-4 h-4" />}>
-                Read Docs
-              </Button>
-            </div>
-          </div>
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 text-sm text-slate-400">
-              <Globe className="w-4 h-4" />
-              <span>Tavily Search • Groq LLama‑3.3‑70B • BeautifulSoup</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-slate-400">
-              <Zap className="w-4 h-4" />
-              <span>SSRF‑Protected Scraper • Quality Gate ≥7 • Max 3 Revisions</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm text-slate-400">
-              <Users className="w-4 h-4" />
-              <span>React + Vite + TypeScript • Tailwind • Framer Motion</span>
-            </div>
-          </div>
+    <div className="max-w-3xl mx-auto px-gutter-lg py-10 flex flex-col gap-10">
+      <header className="flex flex-col gap-2">
+        <span className="font-mono text-mono-sm text-on-surface-variant uppercase">DASHBOARD</span>
+        <h1 className="font-headline text-headline-xl text-on-surface">Evidence Desk</h1>
+        <p className="font-body text-body-md text-on-surface-variant">
+          Every run below is stored in your local research database.
+        </p>
+      </header>
+
+      {error && (
+        <div role="alert" className="border border-error bg-error-container text-error rounded-md p-gutter-md font-body text-body-md">
+          Could not reach the research API at {import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'}.
+          Start the backend with <code className="font-mono text-mono-sm">make run-backend</code> and reload.
         </div>
-      </motion.div>
+      )}
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {statCards.map((card, idx) => (
-          <motion.div
-            key={card.title}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.05 }}
-            className={cn(
-              'rounded-xl border border-surface-border p-5 shadow-card',
-              card.bg
-            )}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <card.icon className="w-5 h-5 text-slate-400" />
-              <div className={`h-0.5 w-12 rounded-full bg-gradient-to-r ${card.color}`} />
-            </div>
-            <p className="text-sm text-slate-400">{card.title}</p>
-            <p className="text-2xl font-bold text-white mt-1">{card.value}</p>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Recent Runs */}
-      <div className="rounded-xl border border-surface-border bg-surface-raised/60 shadow-card p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Clock className="w-5 h-5" />
-            Recent Research Runs
-          </h2>
-          <Button variant="ghost" size="sm" icon={<ChevronRight className="w-4 h-4" />}>
-            View All
-          </Button>
-        </div>
-
+      {/* Stats */}
+      <section className="flex flex-col gap-3" aria-label="Statistics">
         {isLoading ? (
-          <div className="text-center py-8 text-slate-500">Loading runs...</div>
-        ) : recentRuns.length === 0 ? (
-          <div className="text-center py-8 text-slate-500">
-            <Search className="w-12 h-12 mx-auto mb-4 opacity-40" />
-            <p>No research runs yet. Start a new one!</p>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3" aria-busy="true">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="h-20 rounded-md bg-surface-container-low border border-outline-variant animate-pulse" />
+            ))}
           </div>
         ) : (
-          <div className="space-y-3">
-            {recentRuns.map((run) => (
-              <motion.div
-                key={run.id}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="group glass-panel hover:glass-panel-elevated p-4 rounded-lg transition-all cursor-pointer"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-medium text-white group-hover:text-indigo-300 transition-colors">
-                      {run.topic}
-                    </h3>
-                    <div className="flex items-center gap-3 mt-1">
-                      <Badge status={run.status} size="sm" />
-                      <span className="text-xs text-slate-500">
-                        {run.depth} • {run.tone}
-                      </span>
-                      {run.final_score && (
-                        <span className="text-xs font-mono px-2 py-0.5 bg-emerald-900/30 text-emerald-400 rounded">
-                          Score: {run.final_score}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-slate-400">
-                      {new Date(run.created_at).toLocaleDateString()}
-                    </p>
-                    <p className="text-xs text-slate-500 mt-1">
-                      {run.total_words} words • {run.sources_count} sources
-                    </p>
-                  </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            {statCards.map((card) => (
+              <div key={card.label} className="rounded-md border border-outline-variant bg-surface-container p-gutter-md">
+                <div className="font-mono text-mono-sm text-on-surface-variant uppercase">{card.label}</div>
+                <div className="mt-1 font-mono text-title-xl text-on-surface tabular-nums">
+                  {card.value != null && card.value !== 0 && !Number.isNaN(card.value)
+                    ? `${typeof card.value === 'number' && !Number.isInteger(card.value) ? card.value.toFixed(1) : card.value}${card.suffix}`
+                    : '0'}
                 </div>
-                <div className="mt-3 pt-3 border-t border-surface-border">
-                  <div className="flex items-center justify-between text-xs text-slate-500">
-                    <span>Revision #{run.revision_count}</span>
-                    <span>Elapsed: {run.elapsed_seconds}s</span>
-                  </div>
-                </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         )}
-      </div>
+      </section>
+
+      {/* Recent runs */}
+      <section className="flex flex-col gap-3" aria-label="Recent research runs">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-headline text-headline-lg text-on-surface">Recent runs</h2>
+          <Link to="/new" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-teal-accent transition-colors duration-state-change">
+            <span className="material-symbols-outlined text-body-md" aria-hidden="true">bolt</span>
+            New research
+          </Link>
+        </div>
+
+        {isLoading ? (
+          <div className="flex flex-col gap-2.5" aria-busy="true">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="h-24 rounded-md bg-surface-container-low border border-outline-variant animate-pulse" />
+            ))}
+          </div>
+        ) : runs.length === 0 ? (
+          <div className="rounded-md border border-dashed border-outline bg-surface-container-low p-10 text-center flex flex-col items-center gap-3">
+            <span className="material-symbols-outlined text-display-lg text-outline-variant" aria-hidden="true">search_insights</span>
+            <p className="font-headline text-headline-md text-on-surface">No research runs yet</p>
+            <p className="font-body text-body-md text-on-surface-variant max-w-md">
+              Ask a question and Findly will search, verify, write and quality-check a cited report.
+            </p>
+            <Link to="/new" className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-teal-accent transition-colors duration-state-change">
+              <span className="material-symbols-outlined text-body-md" aria-hidden="true">bolt</span>
+              Start your first run
+            </Link>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2.5">
+            {runs.map((run) => (
+              <RunRow
+                key={run.id}
+                run={run}
+                onDelete={(id) => deleteRun.mutate(id)}
+                deleting={deleteRun.isPending && deleteRun.variables === run.id}
+              />
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 };

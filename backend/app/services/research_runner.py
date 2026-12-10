@@ -49,6 +49,8 @@ async def execute_research_run_async(
     tone: str = "Formal",
     quality_bar: int = 7,
     max_revisions: int = 3,
+    sub_questions: Optional[list] = None,
+    source_types: Optional[list] = None,
 ) -> None:
     """Background task orchestrating database updates, graph execution, and SSE emission."""
     t_start = time.time()
@@ -60,6 +62,8 @@ async def execute_research_run_async(
         "tone": tone,
         "quality_bar": quality_bar,
         "max_revisions": max_revisions,
+        "sub_questions": [q.strip() for q in (sub_questions or []) if q and q.strip()],
+        "source_types": [s.strip() for s in (source_types or []) if s and s.strip()],
         "status": "queued",
         "current_step": "Initializing pipeline",
         "progress_pct": 5,
@@ -121,6 +125,13 @@ async def execute_research_run_async(
                     # If search node finished, persist discovered sources
                     if node_name == "search" and current_state.get("search_results"):
                         await repo.add_sources(run_id, current_state["search_results"])
+
+                    # If scrape node finished, persist scrape results back to source rows
+                    if node_name == "scrape" and current_state.get("scraped_content"):
+                        await repo.update_sources_by_url(
+                            run_id,
+                            current_state["scraped_content"],
+                        )
 
                 await emit_progress(
                     current_state.get("status", "running"),

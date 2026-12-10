@@ -6,23 +6,55 @@ from backend.app.services.scraper_service import ScraperService
 from backend.app.services.llm_service import LLMService
 
 
+# Maps UI source-type choices to the domains Tavily should restrict results to.
+SOURCE_TYPE_DOMAINS: Dict[str, List[str]] = {
+    "peer-reviewed": [
+        "pubmed.ncbi.nlm.nih.gov",
+        "ncbi.nlm.nih.gov",
+        "nature.com",
+        "sciencedirect.com",
+        "jamanetwork.com",
+        "bmj.com",
+        "plos.org",
+        "onlinelibrary.wiley.com",
+        "tandfonline.com",
+    ],
+    "preprints": ["arxiv.org", "biorxiv.org", "medrxiv.org", "ssrn.com", "osf.io"],
+    "guidance": ["who.int", "fda.gov", "ema.europa.eu", "gov.uk", "europa.eu", "nih.gov"],
+    "news": ["reuters.com", "apnews.com", "bbc.com"],
+    "academic": [".edu", ".ac.uk", ".ac.in", "scholar.google.com"],
+}
+
+
+def _build_search_query(state: ResearchState) -> str:
+    topic = state.get("topic", "").strip()
+    sub_questions = [q.strip() for q in state.get("sub_questions", []) if q.strip()]
+    if not sub_questions:
+        return topic
+    return f"{topic} | " + " | ".join(sub_questions[:3])
+
+
+def _build_domain_filter(state: ResearchState) -> List[str]:
+    domains: List[str] = []
+    for source_type in state.get("source_types", []):
+        key = source_type.strip().lower().replace("_", "-")
+        for domain in SOURCE_TYPE_DOMAINS.get(key, []):
+            if domain not in domains:
+                domains.append(domain)
+    return domains
+
+
 def search_node(state: ResearchState) -> Dict[str, Any]:
     t0 = time.time()
-    topic = state.get("topic", "")
+    query = _build_search_query(state)
+    include_domains = _build_domain_filter(state)
     tavily = TavilyService()
 
     try:
-        results = tavily.search(topic, max_results=6)
-    except Exception as e:
-        # If tavily key is missing or search fails in test mode, construct a fallback
-        results = [{
-            "url": f"https://en.wikipedia.org/wiki/{topic.replace(' ', '_')}",
-            "title": f"Overview of {topic}",
-            "domain": "wikipedia.org",
-            "snippet": f"Background information and fundamental principles of {topic}.",
-            "relevance_score": 0.9,
-            "status": "discovered",
-        }]
+        results = tavily.search(query, max_results=6, include_domains=include_domains or None)
+    except Exception:
+        # No fallback content is invented: surface the real failure to the run.
+        raise
 
     elapsed = round(time.time() - t0, 2)
     timings = state.get("step_timings", {}).copy()
@@ -66,16 +98,27 @@ def scrape_node(state: ResearchState) -> Dict[str, Any]:
         url = src.get("url", "")
         res = ScraperService.scrape_url(url, timeout=12, max_chars=5000)
 
+        scraped_text = res.get("text")
+        scrape_status = res.get("status", "discovered")
+        scrape_error = res.get("error")
+        # Fallback: when the URL cannot be scraped (blocked, JS-heavy, timeout),
+        # still contribute the Tavily snippet so the source is not dropped entirely.
+        # Never rescue a source blocked by the SSRF guard — keep it failed.
+        is_security_block = bool(scrape_error) and "Security restriction" in str(scrape_error)
+        if (not scraped_text or len(scraped_text) < 50) and src.get("snippet") and not is_security_block:
+            scraped_text = src.get("snippet")
+            scrape_status = "scraped" if scraped_text else "failed"
+
         source_meta: SourceMetadata = {
             "url": url,
             "title": src.get("title") or res.get("title") or "Source",
             "domain": src.get("domain") or res.get("domain") or "",
             "snippet": src.get("snippet", ""),
-            "scraped_content": res.get("text"),
-            "status": res.get("status", "discovered"),
-            "error_reason": res.get("error"),
+            "scraped_content": scraped_text,
+            "status": scrape_status,
+            "error_reason": scrape_error if scrape_status == "failed" else None,
             "relevance_score": src.get("relevance_score", 0.8),
-            "char_count": res.get("char_count", 0),
+            "char_count": len(scraped_text) if scraped_text else 0,
         }
         scraped_list.append(source_meta)
 
@@ -114,10 +157,8 @@ def synthesize_node(state: ResearchState) -> Dict[str, Any]:
     )
 
     llm = LLMService()
-    try:
-        notes = llm.synthesize_research(topic, search_snippets, scraped_texts)
-    except Exception as e:
-        notes = f"Synthesized research summary for {topic}:\n{search_snippets}\n\nKey details:\n{scraped_texts[:1500]}"
+    # Failures are propagated so the run reports a real error instead of fabricated notes.
+    notes = llm.synthesize_research(topic, search_snippets, scraped_texts)
 
     elapsed = round(time.time() - t0, 2)
     timings = state.get("step_timings", {}).copy()
@@ -140,10 +181,8 @@ def write_node(state: ResearchState) -> Dict[str, Any]:
     synthesized_notes = state.get("synthesized_notes", "")
 
     llm = LLMService()
-    try:
-        draft = llm.write_report(topic, synthesized_notes, depth=depth, tone=tone)
-    except Exception as e:
-        draft = f"# Executive Summary: {topic}\n\n## Introduction\n{topic} represents a crucial area of modern research.\n\n## Core Findings\n{synthesized_notes[:1000]}\n\n## Conclusion\nFurther research is required."
+    # Failures propagate: the runner marks the run failed with the real error message.
+    draft = llm.write_report(topic, synthesized_notes, depth=depth, tone=tone)
 
     elapsed = round(time.time() - t0, 2)
     timings = state.get("step_timings", {}).copy()
@@ -165,12 +204,12 @@ def critique_node(state: ResearchState) -> Dict[str, Any]:
     depth = state.get("depth", "Standard")
 
     llm = LLMService()
-    try:
-        feedback = llm.critique_report(report, depth=depth)
-    except Exception as e:
-        feedback = "Score: 8/10\n\nStrengths:\n- Clear structure\n- Good synthesis\n\nAreas to Improve:\n- Could add more numeric citations\n\nOne line verdict:\nSolid overview."
+    # No canned critique: a missing/failed LLM call fails the run honestly.
+    feedback = llm.critique_report(report, depth=depth)
 
     score = LLMService.extract_score(feedback)
+    if score is None:
+        raise ValueError("Critique did not contain a parseable 'Score: N/10' line")
 
     elapsed = round(time.time() - t0, 2)
     timings = state.get("step_timings", {}).copy()
@@ -212,10 +251,7 @@ def revision_node(state: ResearchState) -> Dict[str, Any]:
     rev_count = state.get("revision_count", 0) + 1
 
     llm = LLMService()
-    try:
-        improved = llm.revise_report(report, feedback, depth=depth, tone=tone)
-    except Exception:
-        improved = report + "\n\n*Note: Addressed editor feedback on structural depth.*"
+    improved = llm.revise_report(report, feedback, depth=depth, tone=tone)
 
     elapsed = round(time.time() - t0, 2)
     timings = state.get("step_timings", {}).copy()

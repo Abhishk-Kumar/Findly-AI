@@ -1,76 +1,78 @@
 import React from 'react';
-import { Brain, Zap, Search, FileText, Bookmark, History } from 'lucide-react';
-import { Button } from '../common/Button';
-import { cn } from '../../lib/utils';
+import { NavLink, useLocation } from 'react-router-dom';
 
 interface HeaderProps {
-  activeTab?: string;
-  onTabChange?: (tab: string) => void;
+  variant?: 'landing' | 'workspace' | 'live-run' | 'new-research';
+  title?: string;
+  showBackLink?: boolean;
+  backHref?: string;
+  onMenu?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ activeTab = 'dashboard', onTabChange }) => {
-  const tabs = [
-    { id: 'dashboard', label: 'Dashboard', icon: Brain },
-    { id: 'new', label: 'New Research', icon: Zap },
-    { id: 'explore', label: 'Explore Sources', icon: Search },
-    { id: 'reports', label: 'Reports', icon: FileText },
-    { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark },
-    { id: 'history', label: 'History', icon: History },
-  ];
+export const Header: React.FC<HeaderProps> = ({
+  variant = 'workspace',
+  title,
+  showBackLink = true,
+  backHref = '/',
+  onMenu,
+}) => {
+  const location = useLocation();
+  const isLanding = variant === 'landing' || location.pathname === '/';
+
+  if (isLanding) {
+    return (
+      <header className="border-b border-outline-variant bg-surface">
+        <div className="max-w-5xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+          <div className="flex items-center gap-gutter-sm">
+            <span className="w-7 h-7 rounded bg-surface-container border border-outline-variant flex items-center justify-center text-teal-accent">
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+            </span>
+            <span className="font-headline text-title-lg text-on-surface">Findly.AI</span>
+            <span className="font-mono text-mono-sm text-on-surface-variant ml-2 hidden sm:inline">The Evidence Desk</span>
+          </div>
+          <div className="flex items-center gap-gutter-sm">
+            <NavLink
+              to="/new"
+              className="px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-teal-accent transition-colors duration-state-change"
+            >
+              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">bolt</span>
+              <span>Start Research</span>
+            </NavLink>
+            <span className="hidden md:inline-block px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface-variant">⌘K to ask</span>
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-surface-border bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto px-4 py-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-indigo-600 to-cyan-500 opacity-70 blur-md" />
-              <div className="relative flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-surface-border">
-                <Brain className="w-5 h-5 text-indigo-400" />
-              </div>
-            </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-white font-display">
-                Findly<span className="text-indigo-400">.AI</span>
-              </h1>
-              <p className="text-xs text-slate-400 font-mono">
-                AI‑Driven Research Workspace v2.0
-              </p>
-            </div>
-          </div>
-
-          <nav className="hidden md:flex items-center gap-0.5">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <Button
-                  key={tab.id}
-                  variant={isActive ? 'primary' : 'ghost'}
-                  size="sm"
-                  className={cn(
-                    'rounded-lg font-medium transition-all',
-                    isActive && 'shadow-glow-accent'
-                  )}
-                  onClick={() => onTabChange?.(tab.id)}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {tab.label}
-                </Button>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="text-xs font-mono"
-              icon={<span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />}
+    <header className="border-b border-outline-variant bg-surface">
+      <div className="max-w-5xl mx-auto px-gutter-lg h-14 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          {onMenu && (
+            <button
+              type="button"
+              onClick={onMenu}
+              className="lg:hidden -ml-1 p-1.5 rounded border border-outline-variant text-on-surface hover:border-teal-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-accent"
+              aria-label="Open navigation"
             >
-              Backend Online
-            </Button>
-          </div>
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+            </button>
+          )}
+          {showBackLink && (
+            <NavLink
+              to={backHref}
+              className="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-on-surface font-label text-label-md"
+            >
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+              <span>Evidence Desk</span>
+            </NavLink>
+          )}
+          {showBackLink && <span className="text-outline">/</span>}
+          <span className="font-headline text-title-md text-on-surface">{title || 'Workspace'}</span>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <span className="w-7 h-7 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center font-mono text-mono-sm text-on-surface">AK</span>
         </div>
       </div>
     </header>

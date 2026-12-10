@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Findly.AI — AI research you can check</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  globalThis.tailwind = globalThis.tailwind || {};
+  globalThis.tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          'surface': '#F7F5F0',
+          'surface-container-low': '#F0EDE7',
+          'surface-container': '#FFFFFF',
+          'surface-container-high': '#EAE5DC',
+          'surface-container-highest': '#E2DDD2',
+          'on-surface': '#1B1A17',
+          'on-surface-variant': '#6E6A61',
+          'outline': '#D3CDC2',
+          'outline-variant': '#E6E1D8',
+          'primary': '#0F766E',
+          'on-primary': '#FFFFFF',
+          'primary-container': '#E6F4F1',
+          'on-primary-container': '#0F766E',
+          'teal-accent': '#0F766E',
+          'success': '#15803D',
+          'on-success': '#FFFFFF',
+          'success-container': '#DCFCE7',
+          'on-success-container': '#14532D',
+          'warning': '#B45309',
+          'on-warning': '#FFFFFF',
+          'warning-container': '#FEF3C7',
+          'on-warning-container': '#78350F',
+          'error': '#B91C1C',
+          'on-error': '#FFFFFF',
+          'error-container': '#FEE2E2',
+          'on-error-container': '#7F1D1D',
+        },
+        borderRadius: {
+          'sm': '4px',
+          'DEFAULT': '8px',
+          'md': '12px',
+          'lg': '16px',
+          'xl': '24px',
+          'full': '9999px',
+        },
+        spacing: {
+          'gutter-xs': '4px',
+          'gutter-sm': '8px',
+          'gutter-md': '16px',
+          'gutter-lg': '24px',
+          'gutter-xl': '32px',
+          'section': '48px',
+          'page-margin': '24px',
+          'rail-left': '240px',
+          'rail-right': '320px',
+          'document-measure': '42rem',
+        },
+        fontFamily: {
+          'display': ['"Fraunces"', 'sans-serif'],
+          'headline': ['"Fraunces"', 'sans-serif'],
+          'title': ['"Inter"', 'sans-serif'],
+          'body': ['"Inter"', 'sans-serif'],
+          'label': ['"Inter"', 'sans-serif'],
+          'mono': ['"JetBrains Mono"', 'monospace'],
+        },
+        fontSize: {
+          'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '600' }],
+          'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+          'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+          'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+          'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+          'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+          'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+          'body-lg': ['16px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+          'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+          'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+          'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+          'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+          'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+          'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+        },
+        transitionDuration: {
+          'state-change': '120ms',
+          'surface-enter': '220ms',
+          'surface-exit': '150ms',
+          'verification-cascade': '180ms',
+          'pipeline-draw': '420ms',
+          'citation-slide-in': '180ms',
+          'count-up': '600ms',
+          'reveal-once': '240ms',
+          'reduced-motion': '0ms',
+        },
+        transitionDelay: {
+          'state-change': '0ms',
+          'surface-enter': '0ms',
+          'surface-exit': '0ms',
+          'verification-cascade': '80ms',
+          'pipeline-draw': '0ms',
+          'citation-slide-in': '0ms',
+          'count-up': '0ms',
+          'reveal-once': '0ms',
+          'reduced-motion': '0ms',
+        },
+        transitionTimingFunction: {
+          'state-change': 'ease-out',
+          'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          'verification-cascade': 'ease-out',
+          'pipeline-draw': 'ease-out',
+          'citation-slide-in': 'cubic-bezier(0.2, 0, 0, 1)',
+          'count-up': 'ease-out',
+          'reveal-once': 'cubic-bezier(0.2, 0, 0, 1)',
+          'reduced-motion': 'linear',
+        },
+      },
+    },
+  };
+  if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+      @keyframes softPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+      .pulse-check { animation: softPulse 1.6s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) { .pulse-check { animation: none; } }
+    </style>
+  </head>
+  <body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+    <!-- Minimal Brand Header (No tab-nav dashboard shell) -->
+    <header class="border-b border-outline-variant bg-surface">
+      <div class="max-w-5xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-7 h-7 rounded bg-surface-container border border-outline-variant flex items-center justify-center text-teal-accent">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+          </span>
+          <span class="font-headline text-title-lg text-on-surface">Findly.AI</span>
+          <span class="font-mono text-mono-sm text-on-surface-variant ml-2">The Evidence Desk</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface-variant">findly-ai-rosy.vercel.app</span>
+          <a href="#evidence-desk" class="px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-teal-accent transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Open Evidence Desk</span>
+          </a>
+        </div>
+      </div>
+    </header>
+  
+    <main class="flex-1">
+      <!-- Hero: Live Miniature Report -->
+      <section class="max-w-5xl mx-auto px-gutter-lg py-section border-b border-outline-variant">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+            <span class="inline-flex w-fit items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface-variant uppercase">
+              <span>8-Node LangGraph Agent</span>
+            </span>
+            <h1 class="font-display text-display-lg text-on-surface text-balance">AI research you can check.</h1>
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Every claim sits beside the exact source passage that backs it. No unverified summaries, no hidden citations.
+            </p>
+            <div class="flex flex-wrap items-center gap-gutter-sm pt-2">
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-teal-accent transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bolt</span>
+                <span data-design-text-token="label-lg">Start Research</span>
+              </button>
+              <span class="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface-variant">⌘K to ask</span>
+            </div>
+          </div>
+  
+          <!-- Live Miniature Report Card -->
+          <div class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-3 border-b border-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-sm text-on-surface-variant uppercase">LIVE MINIATURE REPORT</span>
+                <span class="px-2 py-0.5 rounded-full bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface-variant">Demo data</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm tabular-nums">14/16 Verified (88%)</span>
+            </div>
+  
+            <h2 class="font-headline text-headline-md text-on-surface">Impact of AI on healthcare</h2>
+  
+            <div class="flex flex-col gap-3 font-body text-body-md text-on-surface leading-relaxed">
+              <p class="flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-title-md text-success mt-1 shrink-0" aria-hidden="true">check_circle</span>
+                <span>
+                  Deep learning classifiers match board-certified dermatologists in identifying keratinocyte carcinomas and melanomas from clinical images
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">[3]</span>.
+                </span>
+              </p>
+              <p class="flex items-start gap-2.5">
+                <span class="material-symbols-outlined text-title-md text-success mt-1 shrink-0" aria-hidden="true">check_circle</span>
+                <span>
+                  Peer-reviewed hospital syntheses report improved diagnostic triage speed when clinicians review AI-ranked imaging queues
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">[1]</span>.
+                </span>
+              </p>
+              <p class="flex items-start gap-2.5 p-2.5 rounded bg-surface-container-low border border-outline-variant">
+                <span class="material-symbols-outlined text-title-md text-teal-accent mt-0.5 shrink-0 pulse-check" aria-hidden="true">pending</span>
+                <span class="flex-1">
+                  Prospective multi-site trials remain limited for autonomous deployment across diverse patient cohorts
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container border border-teal-accent text-on-primary-container font-mono text-mono-sm ml-1">Checking…</span>
+                </span>
+              </p>
+            </div>
+  
+            <div class="pt-3 border-t border-outline-variant flex items-center justify-between font-mono text-mono-sm text-on-surface-variant">
+              <span>Cascade: ~80ms stagger · soft pulse</span>
+              <span class="text-teal-accent">Quality gate ≥ 7/10</span>
+            </div>
+          </div>
+        </div>
+      </section>
+  
+      <!-- Evidence Trail: Search -> Verify -> Write -> Check -> Revise -->
+      <section class="max-w-5xl mx-auto px-gutter-lg py-section border-b border-outline-variant">
+        <div class="flex items-baseline justify-between gap-gutter-md mb-gutter-lg">
+          <div>
+            <span class="font-mono text-mono-sm text-on-surface-variant uppercase block mb-1">EVIDENCE TRAIL</span>
+            <h2 class="font-headline text-headline-lg text-on-surface">What each step proves</h2>
+          </div>
+          <span class="font-mono text-mono-sm text-on-surface-variant">LangGraph · 8-node core</span>
+        </div>
+  
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-gutter-md">
+          <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-1.5">
+            <span class="font-mono text-mono-sm text-teal-accent">01 · SEARCH</span>
+            <h3 class="font-title text-title-md text-on-surface">Proves coverage</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Queries Tavily across peer-reviewed, preprint, and WHO/FDA indexes.</p>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-1.5">
+            <span class="font-mono text-mono-sm text-teal-accent">02 · VERIFY</span>
+            <h3 class="font-title text-title-md text-on-surface">Proves each claim</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Scrapes full text and scores source authority (0–100) per passage.</p>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-1.5">
+            <span class="font-mono text-mono-sm text-teal-accent">03 · WRITE</span>
+            <h3 class="font-title text-title-md text-on-surface">Proves provenance</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Drafts structured prose with inline [1], [2] links to scraped evidence.</p>
+          </article>
+          <article class="bg-surface-container border border-teal-accent rounded-md p-gutter-md flex flex-col gap-1.5">
+            <span class="font-mono text-mono-sm text-teal-accent">04 · CHECK</span>
+            <h3 class="font-title text-title-md text-on-surface">Proves quality gate</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Critique node enforces score ≥ 7/10 and flags unsupported statements.</p>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded-md p-gutter-md flex flex-col gap-1.5">
+            <span class="font-mono text-mono-sm text-teal-accent">05 · REVISE</span>
+            <h3 class="font-title text-title-md text-on-surface">Proves gap closure</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Loops up to 3 revisions until every flagged claim has a primary source.</p>
+          </article>
+        </div>
+      </section>
+  
+      <!-- Compare Strip: Normal AI vs Findly -->
+      <section class="max-w-5xl mx-auto px-gutter-lg py-section border-b border-outline-variant">
+        <div class="mb-gutter-lg">
+          <span class="font-mono text-mono-sm text-on-surface-variant uppercase block mb-1">SIDE-BY-SIDE COMPARISON</span>
+          <h2 class="font-headline text-headline-lg text-on-surface">Trust me vs. Check me</h2>
+        </div>
+  
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+          <!-- Normal AI -->
+          <article class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-on-surface-variant uppercase">STANDARD AI CHAT</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-container border border-outline-variant font-mono text-mono-sm text-on-surface">Trust me</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-variant leading-relaxed">
+                &#34;AI is transforming healthcare by improving diagnostic accuracy in radiology and dermatology while reducing hospital costs across the board.&#34;
+              </p>
+            </div>
+            <div class="pt-3 border-t border-outline-variant flex items-center justify-between font-mono text-mono-sm text-on-surface-variant">
+              <span>0 primary sources linked</span>
+              <span>No verification gate</span>
+            </div>
+          </article>
+  
+          <!-- Findly Answer -->
+          <article class="bg-surface-container border border-teal-accent rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-teal-accent uppercase">FINDLY.AI EVIDENCE DESK</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm">Check me</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface leading-relaxed">
+                Deep learning matches dermatologist sensitivity in skin cancer classification
+                <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">[3]</span>,
+                though prospective clinical cost-reduction evidence remains uneven
+                <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">[1]</span>.
+              </p>
+            </div>
+            <div class="pt-3 border-t border-outline-variant flex items-center justify-between font-mono text-mono-sm text-success">
+              <span>6 verified sources · 92–95/100</span>
+              <span>Score 8.4/10 · Passed gate</span>
+            </div>
+          </article>
+        </div>
+      </section>
+  
+      <!-- Sample Healthcare Report as a Typeset Document -->
+      <section class="max-w-5xl mx-auto px-gutter-lg py-section">
+        <div class="max-w-document-measure mx-auto bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface-variant">Demo data</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm tabular-nums">Verified claims 14/16 (88%)</span>
+            </div>
+            <span class="font-mono text-mono-sm text-teal-accent tabular-nums">Quality score: 8.4/10</span>
+          </div>
+  
+          <header class="flex flex-col gap-2">
+            <span class="font-mono text-mono-sm text-on-surface-variant uppercase">SAMPLE TYPESET REPORT</span>
+            <h2 class="font-headline text-headline-lg text-on-surface">Impact of AI on healthcare</h2>
+          </header>
+  
+          <div class="flex flex-col gap-gutter-md font-body text-body-lg text-on-surface">
+            <p class="text-pretty">
+              Clinical imaging remains the most mature domain for machine learning deployment. Convolutional models achieve specialist-level sensitivity in skin cancer classification
+              <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">[3]</span>
+              and pneumonia triage on chest radiographs
+              <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">[4]</span>.
+              However, peer-reviewed reviews caution that retrospective accuracy does not guarantee workflow safety without prospective clinical validation
+              <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">[1]</span>
+              <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">[2]</span>.
+            </p>
+            <p class="text-pretty">
+              Governance frameworks from the WHO emphasize human autonomy, transparency, and dataset equity
+              <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">[5]</span>,
+              complemented by FDA predetermined change control plans for adaptive medical devices
+              <span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">[6]</span>.
+            </p>
+          </div>
+  
+          <div class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm font-mono text-mono-sm text-on-surface-variant">
+            <span>References: [1] PMC11702416 · [2] Topol 2019 · [3] Esteva 2017 · [4] CheXNet · [5] WHO 2021 · [6] FDA</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  
+    <footer class="border-t border-outline-variant bg-surface-container-low">
+      <div class="max-w-5xl mx-auto px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm font-mono text-mono-sm text-on-surface-variant">
+        <span>Stack: React + FastAPI + LangGraph + Tavily + Groq Llama-3.3-70B</span>
+        <span class="text-teal-accent">findly-ai-rosy.vercel.app</span>
+      </div>
+    </footer>
+  
+  
+  
+  </body></html>

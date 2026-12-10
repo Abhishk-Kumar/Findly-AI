@@ -1,0 +1,16 @@
+{
+  "command": "dev",
+  "root": "/Users/abhishek/Desktop/findly-ai/Findly-AI",
+  "configFile": null,
+  "mode": "development",
+  "pid": 82185,
+  "startTime": "darwin:Sun Dec  6 08:15:49 2026",
+  "urls": {
+    "local": [
+      "http://localhost:5173/"
+    ],
+    "network": [
+      "http://10.114.93.68:5173/"
+    ]
+  }
+}

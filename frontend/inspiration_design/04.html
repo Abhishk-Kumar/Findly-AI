@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Research + Clarify — Findly.AI</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+  globalThis.tailwind = globalThis.tailwind || {};
+  globalThis.tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          'surface': '#F7F5F0',
+          'surface-container-low': '#F0EDE7',
+          'surface-container': '#FFFFFF',
+          'surface-container-high': '#EAE5DC',
+          'surface-container-highest': '#E2DDD2',
+          'on-surface': '#1B1A17',
+          'on-surface-variant': '#6E6A61',
+          'outline': '#D3CDC2',
+          'outline-variant': '#E6E1D8',
+          'primary': '#0F766E',
+          'on-primary': '#FFFFFF',
+          'primary-container': '#E6F4F1',
+          'on-primary-container': '#0F766E',
+          'teal-accent': '#0F766E',
+          'success': '#15803D',
+          'on-success': '#FFFFFF',
+          'success-container': '#DCFCE7',
+          'on-success-container': '#14532D',
+          'warning': '#B45309',
+          'on-warning': '#FFFFFF',
+          'warning-container': '#FEF3C7',
+          'on-warning-container': '#78350F',
+          'error': '#B91C1C',
+          'on-error': '#FFFFFF',
+          'error-container': '#FEE2E2',
+          'on-error-container': '#7F1D1D',
+        },
+        borderRadius: {
+          'sm': '4px',
+          'DEFAULT': '8px',
+          'md': '12px',
+          'lg': '16px',
+          'xl': '24px',
+          'full': '9999px',
+        },
+        spacing: {
+          'gutter-xs': '4px',
+          'gutter-sm': '8px',
+          'gutter-md': '16px',
+          'gutter-lg': '24px',
+          'gutter-xl': '32px',
+          'section': '48px',
+          'page-margin': '24px',
+          'rail-left': '240px',
+          'rail-right': '320px',
+          'document-measure': '42rem',
+        },
+        fontFamily: {
+          'display': ['"Fraunces"', 'sans-serif'],
+          'headline': ['"Fraunces"', 'sans-serif'],
+          'title': ['"Inter"', 'sans-serif'],
+          'body': ['"Inter"', 'sans-serif'],
+          'label': ['"Inter"', 'sans-serif'],
+          'mono': ['"JetBrains Mono"', 'monospace'],
+        },
+        fontSize: {
+          'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1px', fontWeight: '600' }],
+          'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+          'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+          'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+          'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+          'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+          'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+          'body-lg': ['16px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+          'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+          'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+          'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+          'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+          'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+          'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+        },
+        transitionDuration: {
+          'state-change': '120ms',
+          'surface-enter': '220ms',
+          'surface-exit': '150ms',
+          'verification-cascade': '180ms',
+          'pipeline-draw': '420ms',
+          'citation-slide-in': '180ms',
+          'count-up': '600ms',
+          'reveal-once': '240ms',
+          'reduced-motion': '0ms',
+        },
+        transitionDelay: {
+          'state-change': '0ms',
+          'surface-enter': '0ms',
+          'surface-exit': '0ms',
+          'verification-cascade': '80ms',
+          'pipeline-draw': '0ms',
+          'citation-slide-in': '0ms',
+          'count-up': '0ms',
+          'reveal-once': '0ms',
+          'reduced-motion': '0ms',
+        },
+        transitionTimingFunction: {
+          'state-change': 'ease-out',
+          'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          'verification-cascade': 'ease-out',
+          'pipeline-draw': 'ease-out',
+          'citation-slide-in': 'cubic-bezier(0.2, 0, 0, 1)',
+          'count-up': 'ease-out',
+          'reveal-once': 'cubic-bezier(0.2, 0, 0, 1)',
+          'reduced-motion': 'linear',
+        },
+      },
+    },
+  };
+  if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    </style>
+  </head>
+  <body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  
+    <!-- Evidence Desk Minimal Header (No tab-nav dashboard shell) -->
+    <header class="border-b border-outline-variant bg-surface">
+      <div class="max-w-5xl mx-auto px-gutter-lg h-14 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <a href="#desk" class="inline-flex items-center gap-1.5 text-on-surface-variant hover:text-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md">Evidence Desk</span>
+          </a>
+          <span class="text-outline">/</span>
+          <span class="font-headline text-title-md text-on-surface">New Research + Clarify</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded-full bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface-variant">Demo data</span>
+          <span class="w-7 h-7 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center font-mono text-mono-sm text-on-surface">AK</span>
+        </div>
+      </div>
+    </header>
+  
+    <main class="flex-1 max-w-4xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+      <!-- Command-Bar Style Start -->
+      <section class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-on-surface-variant uppercase">COMMAND BAR · NEW THREAD</span>
+          <span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface-variant">⌘K</span>
+        </div>
+  
+        <label class="flex items-center gap-3 px-gutter-md py-3 rounded bg-surface-container-low border border-teal-accent">
+          <span class="material-symbols-outlined text-title-lg text-teal-accent" aria-hidden="true">search</span>
+          <input type="text" value="Impact of AI on healthcare" aria-label="Research question" class="w-full bg-transparent border-0 p-0 font-headline text-headline-md text-on-surface focus:ring-0">
+        </label>
+  
+        <!-- Pickers & Quality Gate -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg pt-2">
+          <div class="flex flex-col gap-2">
+            <span class="font-mono text-mono-sm text-on-surface-variant uppercase">DEPTH</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-md text-on-surface-variant">Quick Scan</button>
+              <button type="button" aria-pressed="true" class="px-3 py-1.5 rounded bg-primary-container border border-teal-accent font-label text-label-md text-on-primary-container">Standard</button>
+              <button type="button" class="px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-md text-on-surface-variant">Deep Dive</button>
+            </div>
+          </div>
+  
+          <div class="flex flex-col gap-2">
+            <span class="font-mono text-mono-sm text-on-surface-variant uppercase">TONE</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-md text-on-surface-variant">Formal</button>
+              <button type="button" class="px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-md text-on-surface-variant">Conversational</button>
+              <button type="button" class="px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-md text-on-surface-variant">Technical</button>
+              <button type="button" aria-pressed="true" class="px-3 py-1.5 rounded bg-primary-container border border-teal-accent font-label text-label-md text-on-primary-container">Academic</button>
+            </div>
+          </div>
+  
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-on-surface-variant uppercase">QUALITY THRESHOLD</span>
+              <span class="font-mono text-mono-sm text-teal-accent tabular-nums">7/10</span>
+            </div>
+            <input type="range" min="5" max="10" value="7" aria-label="Quality threshold" class="w-full accent-teal-accent">
+          </div>
+  
+          <div class="flex flex-col gap-2">
+            <span class="font-mono text-mono-sm text-on-surface-variant uppercase">MAX REVISIONS</span>
+            <div class="inline-flex w-fit items-center border border-outline-variant rounded bg-surface-container-low">
+              <button type="button" aria-label="Decrease revisions" class="px-3 py-1.5 font-mono text-mono-sm text-on-surface-variant border-r border-outline-variant">-</button>
+              <span class="px-4 py-1.5 font-mono text-mono-sm text-on-surface tabular-nums">3</span>
+              <button type="button" aria-label="Increase revisions" class="px-3 py-1.5 font-mono text-mono-sm text-on-surface-variant border-l border-outline-variant">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+  
+      <!-- Editable Research Plan Sheet -->
+      <section class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+          <div>
+            <span class="font-mono text-mono-sm text-teal-accent uppercase block">CLARIFY BEFORE RESEARCH</span>
+            <h2 class="font-headline text-headline-md text-on-surface">Editable research plan</h2>
+          </div>
+          <span class="font-mono text-mono-sm text-on-surface-variant">3 sub-questions · 3 source types</span>
+        </div>
+  
+        <div class="flex flex-col gap-3">
+          <span class="font-mono text-mono-sm text-on-surface-variant uppercase">SUB-QUESTIONS</span>
+          <input type="text" value="How is AI used in diagnosis?" aria-label="Sub-question 1" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant font-body text-body-md text-on-surface focus:border-teal-accent focus:ring-1 focus:ring-teal-accent">
+          <input type="text" value="What are the ethical and bias risks?" aria-label="Sub-question 2" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant font-body text-body-md text-on-surface focus:border-teal-accent focus:ring-1 focus:ring-teal-accent">
+          <input type="text" value="What does the evidence say about clinical outcomes and cost?" aria-label="Sub-question 3" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant font-body text-body-md text-on-surface focus:border-teal-accent focus:ring-1 focus:ring-teal-accent">
+        </div>
+  
+        <div class="flex flex-col gap-2 pt-2">
+          <span class="font-mono text-mono-sm text-on-surface-variant uppercase">SOURCE TYPES</span>
+          <div class="flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container border border-teal-accent font-label text-label-md text-on-primary-container">Peer-reviewed journals</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container border border-teal-accent font-label text-label-md text-on-primary-container">Preprints</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container border border-teal-accent font-label text-label-md text-on-primary-container">WHO/FDA guidance</span>
+          </div>
+        </div>
+  
+        <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-end gap-3">
+          <button type="button" class="px-gutter-md py-2.5 rounded bg-surface-container border border-outline text-on-surface font-label text-label-lg hover:border-teal-accent transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Approve plan</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-2 px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-teal-accent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Start research</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  
+  
+  
+  </body></html>

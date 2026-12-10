@@ -1,220 +1,160 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FileText, Download } from 'lucide-react';
-import { Badge } from '../components/common/Badge';
-import { apiService } from '../services/api';
-import type { ResearchRunSummary, ResearchRunDetail } from '../types';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useRuns, useRun } from '../hooks/useQueries';
+import { apiClient, ApiError } from '../services/api';
+import { ReportView } from '../components/report/ReportView';
+import { extractClaims, summarizeClaims } from '../lib/claims';
+import type { SelectedClaim, WorkspaceContext } from '../types';
+import { useOutletContext } from 'react-router-dom';
 import { cn } from '../lib/utils';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 export const ReportsPage: React.FC = () => {
-  const [runs, setRuns] = useState<ResearchRunSummary[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [detail, setDetail] = useState<ResearchRunDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isDetailLoading, setIsDetailLoading] = useState(false);
-  // const [bookmarkNotice, setBookmarkNotice] = useState<string | null>(null);
+  useDocumentTitle('Reports');
+  const { id } = useParams();
+  const { onClaimSelect } = useOutletContext<WorkspaceContext>();
+  const { data: runs = [], isLoading: runsLoading, error: runsError } = useRuns({ limit: 50 });
+  const completedRuns = useMemo(() => runs.filter((r) => r.status === 'completed'), [runs]);
+
+  // Default to the newest completed report when nothing was chosen (derived, no effect)
+  const [selectedId, setSelectedId] = useState<string | null>(id ?? null);
+  const activeId = selectedId ?? completedRuns[0]?.id ?? null;
+
+  const { data: run, isLoading: runLoading, error: runError } = useRun(activeId ?? '', {
+    enabled: !!activeId,
+  });
+
+  const report = run?.final_report || run?.draft_report || '';
+  const sources = useMemo(() => run?.sources ?? [], [run]);
+  const claims = useMemo(() => extractClaims(report, sources), [report, sources]);
+  const summary = useMemo(() => summarizeClaims(claims), [claims]);
+  const [activeCitation, setActiveCitation] = useState<number | null>(null);
 
   useEffect(() => {
-    const load = async () => {
-      try {
-        const data = await apiService.listResearch();
-        const completed = data.filter(r => r.status === 'completed');
-        setRuns(completed);
-        if (completed.length > 0) {
-          setSelectedId(completed[0].id);
-        }
-      } catch (err) {
-        console.error('Failed to load reports', err);
-      } finally {
-        setIsLoading(false);
-      }
+    return () => {
+      onClaimSelect(null);
+      setActiveCitation(null);
     };
-    load();
-  }, []);
+  }, [onClaimSelect]);
 
-  useEffect(() => {
-    if (!selectedId) return;
-    const loadDetail = async () => {
-      setIsDetailLoading(true);
-      try {
-        const d = await apiService.getResearch(selectedId);
-        setDetail(d);
-      } catch (err) {
-        console.error('Failed to load report detail', err);
-      } finally {
-        setIsDetailLoading(false);
-      }
-    };
-    loadDetail();
-  }, [selectedId]);
+  const handleCitationClick = (citationNumber: number) => {
+    const claim = claims.find((c) => c.citationNumbers.includes(citationNumber));
+    setActiveCitation(citationNumber);
+    if (!claim) return;
+    onClaimSelect({
+      id: claim.id,
+      text: claim.text,
+      verificationStatus: claim.status,
+      sources: claim.sources,
+      sectionTitle: claim.section,
+    } satisfies SelectedClaim);
+  };
 
-  // Bookmarking functionality (commented for now)
-  // const handleBookmark = async (quote: string) => {
-  //   if (!selectedId || !quote.trim()) return;
-  //   try {
-  //     await apiService.bookmarkFinding(selectedId, {
-  //       quote_text: quote.slice(0, 500),
-  //       section_title: 'Report',
-  //     });
-  //     setBookmarkNotice('Bookmarked!');
-  //     setTimeout(() => setBookmarkNotice(null), 2000);
-  //   } catch (err) {
-  //     console.error('Failed to bookmark', err);
-  //   }
-  // };
-
-  const reportMarkdown = detail?.final_report || detail?.draft_report || '';
+  const error = ((runsError || runError) as ApiError | null)?.message;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-white font-display">Generated Reports</h1>
-        {detail && selectedId && (
-          <div className="flex items-center gap-2">
-            <a
-              href={apiService.getExportPdfUrl(selectedId)}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-surface-raised border border-surface-border text-slate-300 hover:border-indigo-500/60 hover:text-white transition-all"
-            >
-              <Download className="w-3.5 h-3.5" /> PDF
-            </a>
-            <a
-              href={apiService.getExportMarkdownUrl(selectedId)}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-surface-raised border border-surface-border text-slate-300 hover:border-cyan-500/60 hover:text-white transition-all"
-            >
-              <Download className="w-3.5 h-3.5" /> Markdown
-            </a>
-          </div>
-        )}
-      </div>
+    <div className="max-w-5xl mx-auto px-gutter-lg py-10 flex flex-col gap-6">
+      <header className="flex flex-col gap-2">
+        <span className="font-mono text-mono-sm text-on-surface-variant uppercase">REPORTS</span>
+        <h1 className="font-headline text-headline-xl text-on-surface">Finished dossiers</h1>
+      </header>
 
-      {isLoading ? (
-        <div className="text-center py-12 text-slate-500">Loading reports...</div>
-      ) : runs.length === 0 ? (
-        <div className="text-center py-16 glass-panel rounded-xl">
-          <FileText className="w-12 h-12 text-slate-600 mx-auto mb-4" />
-          <p className="text-slate-400">No completed reports yet</p>
-          <p className="text-sm text-slate-600 mt-1">
-            Reports appear once research runs pass the quality gate.
+      {error && (
+        <div role="alert" className="border border-error bg-error-container text-error rounded-md p-gutter-md font-body text-body-md">
+          {error}
+        </div>
+      )}
+
+      {runsLoading ? (
+        <div className="h-24 rounded-md bg-surface-container-low animate-pulse" aria-busy="true" />
+      ) : completedRuns.length === 0 ? (
+        <div className="rounded-md border border-dashed border-outline bg-surface-container-low p-10 text-center flex flex-col items-center gap-3">
+          <span className="material-symbols-outlined text-display-lg text-outline-variant" aria-hidden="true">description</span>
+          <p className="font-headline text-headline-md text-on-surface">No reports yet</p>
+          <p className="font-body text-body-md text-on-surface-variant max-w-md">
+            A report lands here once a run passes its quality gate.
           </p>
+          <Link to="/new" className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-teal-accent transition-colors duration-state-change">
+            Start a run
+          </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Run list */}
-          <div className="space-y-2">
-            {runs.map((run) => (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          {/* Report picker */}
+          <aside className="lg:col-span-4 flex flex-col gap-2">
+            <span className="font-mono text-mono-sm text-on-surface-variant uppercase">ALL REPORTS · {completedRuns.length}</span>
+            {completedRuns.map((r) => (
               <button
-                key={run.id}
-                onClick={() => setSelectedId(run.id)}
+                key={r.id}
+                type="button"
+                onClick={() => {
+                  setSelectedId(r.id);
+                  setActiveCitation(null);
+                }}
                 className={cn(
-                  'w-full text-left p-4 rounded-xl border transition-all',
-                  selectedId === run.id
-                    ? 'bg-indigo-900/20 border-indigo-500/50 shadow-glow-accent'
-                    : 'bg-surface-raised border-surface-border hover:border-slate-600'
+                  'text-left p-3 rounded border transition-colors duration-state-change',
+                  activeId === r.id
+                    ? 'bg-surface-container border-teal-accent'
+                    : 'bg-surface-container-low border-outline-variant hover:border-teal-accent'
                 )}
               >
-                <p className="text-sm font-medium text-white line-clamp-2">{run.topic}</p>
-                <div className="flex items-center gap-2 mt-2">
-                  <Badge status="completed" size="sm" />
-                  {run.final_score && (
-                    <span className="text-xs font-mono px-2 py-0.5 bg-emerald-900/30 text-emerald-400 rounded">
-                      {run.final_score}/10
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-slate-500 mt-2">
-                  {run.total_words} words
-                </p>
+                <span className="font-label text-label-md text-on-surface block">{r.topic}</span>
+                <span className="mt-1 flex items-center justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                  <span>{r.sources_count} sources · {r.total_words} words</span>
+                  <span className="text-teal-accent">{r.final_score != null ? `${r.final_score}/10` : '—'}</span>
+                </span>
               </button>
             ))}
-          </div>
+          </aside>
 
-          {/* Report viewer */}
-          <div className="lg:col-span-3">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={selectedId}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="glass-panel rounded-xl p-6 shadow-elevated"
-              >
-                {isDetailLoading ? (
-                  <div className="text-center py-12 text-slate-500">Loading report...</div>
-                ) : detail ? (
-                  <div>
-                    <div className="flex items-center justify-between mb-4 pb-4 border-b border-surface-border">
-                      <h2 className="text-lg font-bold text-white font-display">
-                        {detail.topic}
-                      </h2>
-                      <div className="flex items-center gap-3">
-                        {detail.final_score && (
-                          <span className="text-xs font-mono px-2.5 py-1 bg-emerald-900/30 text-emerald-400 rounded-full">
-                            Score {detail.final_score}/10
-                          </span>
-                        )}
-                        <span className="text-xs text-slate-500">
-                          Revisions: {detail.revision_count}
-                        </span>
-                      </div>
-                    </div>
-
-                    {reportMarkdown ? (
-                      <div className="max-h-[60vh] overflow-y-auto pr-2 markdown-content">
-                        {reportMarkdown.split('\n\n').map((block, idx) => {
-                          const isHeading = /^#{1,3}\s/.test(block);
-                          const isList = /^[-*]\s/.test(block);
-                          if (isHeading) {
-                            const level = block.match(/^#{1,3}/)?.[0].length ?? 1;
-                            const text = block.replace(/^#{1,3}\s/, '');
-                            const textClass = level === 1 ? 'text-xl' : level === 2 ? 'text-lg' : 'text-base';
-                            return (
-                              <h2 key={idx} className={cn('font-bold text-white mt-6 mb-2', textClass)}>
-                                {text}
-                              </h2>
-                            );
-                          }
-                          if (isList) {
-                            const items = block
-                              .split('\n')
-                              .filter(l => /^[-*]\s/.test(l))
-                              .map(l => l.replace(/^[-*]\s/, ''));
-                            return (
-                              <ul key={idx} className="list-disc pl-5 mb-4 text-slate-300 space-y-1">
-                                {items.map((item, i) => (
-                                  <li key={i}>{item}</li>
-                                ))}
-                              </ul>
-                            );
-                          }
-                          return (
-                            <p key={idx} className="text-sm text-slate-300 leading-relaxed mb-4">
-                              {block.replace(/^#+\s/, '')}
-                            </p>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <div className="text-center py-12 text-slate-500">
-                        No report content available for this run.
-                      </div>
-                    )}
-
-                    {/* Bookmark selection from report (commented for now) */}
-                    {/* {bookmarkNotice && (
-                      <div className="mt-4 text-xs text-emerald-400 font-mono">
-                        ✓ {bookmarkNotice}
-                      </div>
-                    )} */}
+          {/* Report document */}
+          <div className="lg:col-span-8">
+            {runLoading && selectedId ? (
+              <div className="h-96 rounded-md bg-surface-container-low animate-pulse" aria-busy="true" />
+            ) : run && report ? (
+              <article className="bg-surface-container border border-outline-variant rounded-md p-gutter-xl">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-gutter-md mb-gutter-lg border-b border-outline-variant">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm tabular-nums">
+                      {summary.checked}/{summary.total} claims verified
+                    </span>
+                    <span className="font-mono text-mono-sm text-teal-accent tabular-nums">
+                      Score {run.final_score != null ? run.final_score.toFixed(1) : '—'}/10
+                    </span>
                   </div>
-                ) : (
-                  <div className="text-center py-12 text-slate-500">Select a report to view</div>
-                )}
-              </motion.div>
-            </AnimatePresence>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={apiClient.getExportMarkdownUrl(run.id)}
+                      className="px-3 py-1.5 rounded bg-surface-container border border-outline text-on-surface font-label text-label-md hover:border-teal-accent transition-colors duration-state-change"
+                    >
+                      Markdown
+                    </a>
+                    <a
+                      href={apiClient.getExportPdfUrl(run.id)}
+                      className="px-3 py-1.5 rounded bg-surface-container border border-outline text-on-surface font-label text-label-md hover:border-teal-accent transition-colors duration-state-change"
+                    >
+                      PDF
+                    </a>
+                    <Link
+                      to={`/runs/${run.id}`}
+                      className="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-teal-accent transition-colors duration-state-change"
+                    >
+                      Open run
+                    </Link>
+                  </div>
+                </div>
+
+                <ReportView
+                  report={report}
+                  onCitationClick={handleCitationClick}
+                  activeCitation={activeCitation}
+                />
+              </article>
+            ) : (
+              <div className="rounded-md border border-outline-variant bg-surface-container p-8 text-center">
+                <p className="font-body text-body-md text-on-surface-variant">Select a report to read it.</p>
+              </div>
+            )}
           </div>
         </div>
       )}

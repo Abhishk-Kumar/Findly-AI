@@ -12,6 +12,16 @@ class ResearchCreateRequest(BaseModel):
     tone: str = Field("Formal", description="Formal, Conversational, Technical, Executive")
     quality_bar: int = Field(7, ge=4, le=9, description="Minimum score out of 10 to accept without auto-revision")
     max_revisions: int = Field(3, ge=1, le=5, description="Maximum auto-revision passes")
+    sub_questions: List[str] = Field(
+        default_factory=list,
+        max_length=6,
+        description="Optional clarification questions folded into the web search query",
+    )
+    source_types: List[str] = Field(
+        default_factory=list,
+        max_length=6,
+        description="Optional source type filters (peer-reviewed, preprints, guidance, news, academic)",
+    )
 
 
 class ResearchRunSummary(BaseModel):
